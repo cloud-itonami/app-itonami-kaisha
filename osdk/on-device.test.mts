@@ -51,7 +51,7 @@ test("Kaisha's generated SDK runs against the on-device host and its state pins 
   const pinned = await device.pin();
   assert.deepEqual(y.consents, ["upload", "download"]);
   const sent = Buffer.concat(y.wire).toString("latin1");
-  for (const secret of ["run-private-9", "private.example", "CrawlRun", "kaisha-test", "itonami-kumade"]) {
+  for (const secret of ["dec-private-5", "proposer-private-77", "CorporateDecision", "kaisha-test", "itonami-kaisha"]) {
     assert.ok(!sent.includes(secret), `plaintext "${secret}" in the pack`);
   }
 
