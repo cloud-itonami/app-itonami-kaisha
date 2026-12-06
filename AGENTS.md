@@ -9,3 +9,13 @@ Follow the workspace-level AGENTS.md (Kotoba end-user app contract, Linear track
 - Run `bb test` (and `clojure -M:test`) before every commit. Check Japanese and English at phone width.
 - Government-procedure rules and rule packs come from network-awai/app-itonami-egov, vendored at a pinned revision in `vendor/egov/` (sha256 in `PINS.json`, checked by tests). Never edit the vendored files here; fix egov first, then update the pin. Kaisha only maps its company and officer records onto egov inputs (`kaisha.procedures`).
 - Never read, request or store the 12-digit individual number (My Number). Identity and signing use card certificates only (owner decision 2026-11-18).
+
+## On-device OSDK host and encrypted pins (2026-12-06)
+
+Owner decision: the Foundry v2 API runs on the device, and yataverse.com stores only ciphertext.
+`osdk/on-device.mts` serves Kaisha's ontology through `@itonami/series-app/osdk-host`
+(cloud-itonami/itonami-lib, pinned by commit SHA in `osdk/package.json`). The official `@osdk/client`
+talks to it over a virtual origin. `pin()` seals the whole store into one encrypted pack and uploads
+it to `https://yataverse.com/awai-drive/v1/packs/<sha256>` through the canonical broker
+(`yataverse.store` / `awai.fs` `upload` and `download`). Those two operations are **not declared**
+in `descriptor.json` yet, so pinning stays off in the shipped app until the owner approves declaring them.
