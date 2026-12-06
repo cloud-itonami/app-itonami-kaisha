@@ -11,14 +11,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace importTrialBalanceSnapshot {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    creditTotalMinor: {
-      displayName: 'CreditTotalMinor';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
-    };
-    debitTotalMinor: {
-      displayName: 'DebitTotalMinor';
+    assetsMinor: {
+      displayName: 'AssetsMinor';
       multiplicity: false;
       nullable: true;
       type: 'integer';
@@ -29,17 +23,41 @@ export namespace importTrialBalanceSnapshot {
       nullable: true;
       type: 'string';
     };
+    equityMinor: {
+      displayName: 'EquityMinor';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
+    expensesMinor: {
+      displayName: 'ExpensesMinor';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
     fiscalPeriod: {
       displayName: 'FiscalPeriod';
       multiplicity: false;
       nullable: true;
       type: 'string';
     };
+    liabilitiesMinor: {
+      displayName: 'LiabilitiesMinor';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
+    };
     recordedAt: {
       displayName: 'RecordedAt';
       multiplicity: false;
       nullable: true;
       type: 'timestamp';
+    };
+    revenueMinor: {
+      displayName: 'RevenueMinor';
+      multiplicity: false;
+      nullable: true;
+      type: 'integer';
     };
     snapshotId: {
       displayName: 'SnapshotId';
@@ -62,18 +80,24 @@ export namespace importTrialBalanceSnapshot {
   };
 
   /**
-   * Import a balanced trial balance snapshot linked to a corporate decision.
+   * Import a trial balance snapshot linked to a corporate decision; balanced means assets = liabilities + equity + (revenue − expenses) (kaisha.books/summarize).
    */
   export interface Params {
-    readonly creditTotalMinor?: ActionParam.PrimitiveType<'integer'> | null;
-
-    readonly debitTotalMinor?: ActionParam.PrimitiveType<'integer'> | null;
+    readonly assetsMinor?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly decisionId?: ActionParam.PrimitiveType<'string'> | null;
 
+    readonly equityMinor?: ActionParam.PrimitiveType<'integer'> | null;
+
+    readonly expensesMinor?: ActionParam.PrimitiveType<'integer'> | null;
+
     readonly fiscalPeriod?: ActionParam.PrimitiveType<'string'> | null;
 
+    readonly liabilitiesMinor?: ActionParam.PrimitiveType<'integer'> | null;
+
     readonly recordedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
+    readonly revenueMinor?: ActionParam.PrimitiveType<'integer'> | null;
 
     readonly snapshotId?: ActionParam.PrimitiveType<'string'> | null;
 
@@ -85,7 +109,7 @@ export namespace importTrialBalanceSnapshot {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Import a balanced trial balance snapshot linked to a corporate decision.
+     * Import a trial balance snapshot linked to a corporate decision; balanced means assets = liabilities + equity + (revenue − expenses) (kaisha.books/summarize).
      */
     applyAction<OP extends ApplyActionOptions>(
       args: importTrialBalanceSnapshot.Params,
@@ -100,17 +124,20 @@ export namespace importTrialBalanceSnapshot {
 }
 
 /**
- * Import a balanced trial balance snapshot linked to a corporate decision.
+ * Import a trial balance snapshot linked to a corporate decision; balanced means assets = liabilities + equity + (revenue − expenses) (kaisha.books/summarize).
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} [creditTotalMinor]
- * @param {ActionParam.PrimitiveType<"integer">} [debitTotalMinor]
+ * @param {ActionParam.PrimitiveType<"integer">} [assetsMinor]
  * @param {ActionParam.PrimitiveType<"string">} [decisionId]
+ * @param {ActionParam.PrimitiveType<"integer">} [equityMinor]
+ * @param {ActionParam.PrimitiveType<"integer">} [expensesMinor]
  * @param {ActionParam.PrimitiveType<"string">} [fiscalPeriod]
+ * @param {ActionParam.PrimitiveType<"integer">} [liabilitiesMinor]
  * @param {ActionParam.PrimitiveType<"timestamp">} [recordedAt]
+ * @param {ActionParam.PrimitiveType<"integer">} [revenueMinor]
  * @param {ActionParam.PrimitiveType<"string">} [snapshotId]
  * @param {ActionParam.PrimitiveType<"string">} [stage]
  * @param {ActionParam.PrimitiveType<"string">} [trialBalanceSha256]
@@ -118,7 +145,7 @@ export namespace importTrialBalanceSnapshot {
 export interface importTrialBalanceSnapshot extends ActionDefinition<importTrialBalanceSnapshot.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'importTrialBalanceSnapshot';
-    description: 'Import a balanced trial balance snapshot linked to a corporate decision.';
+    description: 'Import a trial balance snapshot linked to a corporate decision; balanced means assets = liabilities + equity + (revenue − expenses) (kaisha.books/summarize).';
     displayName: 'Import Trial Balance Snapshot';
     modifiedEntities: {
       CompanyLedgerSnapshot: {

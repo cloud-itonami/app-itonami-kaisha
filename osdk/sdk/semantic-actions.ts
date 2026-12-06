@@ -31,7 +31,7 @@ export const actions = {
       {
         "name": "approvalDecision",
         "displayName": "ApprovalDecision",
-        "required": false
+        "required": true
       },
       {
         "name": "confirmationCardId",
@@ -69,13 +69,28 @@ export const actions = {
         "required": false
       },
       {
-        "name": "debitTotalMinor",
-        "displayName": "DebitTotalMinor",
+        "name": "assetsMinor",
+        "displayName": "AssetsMinor",
         "required": false
       },
       {
-        "name": "creditTotalMinor",
-        "displayName": "CreditTotalMinor",
+        "name": "liabilitiesMinor",
+        "displayName": "LiabilitiesMinor",
+        "required": false
+      },
+      {
+        "name": "equityMinor",
+        "displayName": "EquityMinor",
+        "required": false
+      },
+      {
+        "name": "revenueMinor",
+        "displayName": "RevenueMinor",
+        "required": false
+      },
+      {
+        "name": "expensesMinor",
+        "displayName": "ExpensesMinor",
         "required": false
       },
       {
@@ -101,7 +116,7 @@ export const actions = {
       {
         "name": "companyType",
         "displayName": "CompanyType",
-        "required": false
+        "required": true
       },
       {
         "name": "resolutionKind",

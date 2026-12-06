@@ -784,10 +784,10 @@
                 "active": {}
               }
             },
-            "debitTotalMinor": {
-              "apiName": "debitTotalMinor",
+            "assetsMinor": {
+              "apiName": "assetsMinor",
               "displayMetadata": {
-                "displayName": "DebitTotalMinor",
+                "displayName": "AssetsMinor",
                 "visibility": "NORMAL"
               },
               "indexedForSearch": true,
@@ -810,10 +810,88 @@
                 "active": {}
               }
             },
-            "creditTotalMinor": {
-              "apiName": "creditTotalMinor",
+            "liabilitiesMinor": {
+              "apiName": "liabilitiesMinor",
               "displayMetadata": {
-                "displayName": "CreditTotalMinor",
+                "displayName": "LiabilitiesMinor",
+                "visibility": "NORMAL"
+              },
+              "indexedForSearch": true,
+              "type": {
+                "type": "integer",
+                "integer": {}
+              },
+              "typeClasses": [
+                {
+                  "kind": "render_hint",
+                  "name": "SELECTABLE"
+                },
+                {
+                  "kind": "render_hint",
+                  "name": "SORTABLE"
+                }
+              ],
+              "status": {
+                "type": "active",
+                "active": {}
+              }
+            },
+            "equityMinor": {
+              "apiName": "equityMinor",
+              "displayMetadata": {
+                "displayName": "EquityMinor",
+                "visibility": "NORMAL"
+              },
+              "indexedForSearch": true,
+              "type": {
+                "type": "integer",
+                "integer": {}
+              },
+              "typeClasses": [
+                {
+                  "kind": "render_hint",
+                  "name": "SELECTABLE"
+                },
+                {
+                  "kind": "render_hint",
+                  "name": "SORTABLE"
+                }
+              ],
+              "status": {
+                "type": "active",
+                "active": {}
+              }
+            },
+            "revenueMinor": {
+              "apiName": "revenueMinor",
+              "displayMetadata": {
+                "displayName": "RevenueMinor",
+                "visibility": "NORMAL"
+              },
+              "indexedForSearch": true,
+              "type": {
+                "type": "integer",
+                "integer": {}
+              },
+              "typeClasses": [
+                {
+                  "kind": "render_hint",
+                  "name": "SELECTABLE"
+                },
+                {
+                  "kind": "render_hint",
+                  "name": "SORTABLE"
+                }
+              ],
+              "status": {
+                "type": "active",
+                "active": {}
+              }
+            },
+            "expensesMinor": {
+              "apiName": "expensesMinor",
+              "displayMetadata": {
+                "displayName": "ExpensesMinor",
                 "visibility": "NORMAL"
               },
               "indexedForSearch": true,
@@ -927,13 +1005,25 @@
                     "type": "column",
                     "column": "trialBalanceSha256"
                   },
-                  "debitTotalMinor": {
+                  "assetsMinor": {
                     "type": "column",
-                    "column": "debitTotalMinor"
+                    "column": "assetsMinor"
                   },
-                  "creditTotalMinor": {
+                  "liabilitiesMinor": {
                     "type": "column",
-                    "column": "creditTotalMinor"
+                    "column": "liabilitiesMinor"
+                  },
+                  "equityMinor": {
+                    "type": "column",
+                    "column": "equityMinor"
+                  },
+                  "revenueMinor": {
+                    "type": "column",
+                    "column": "revenueMinor"
+                  },
+                  "expensesMinor": {
+                    "type": "column",
+                    "column": "expensesMinor"
                   },
                   "stage": {
                     "type": "column",
@@ -1181,15 +1271,35 @@
                     },
                     "validation": {
                       "allowedValues": {
-                        "type": "text",
-                        "text": {
-                          "type": "text",
-                          "text": {}
+                        "type": "oneOf",
+                        "oneOf": {
+                          "type": "oneOf",
+                          "oneOf": {
+                            "labelledValues": [
+                              {
+                                "label": "godo",
+                                "value": {
+                                  "type": "string",
+                                  "string": "godo"
+                                }
+                              },
+                              {
+                                "label": "kk",
+                                "value": {
+                                  "type": "string",
+                                  "string": "kk"
+                                }
+                              }
+                            ],
+                            "otherValueAllowed": {
+                              "allowed": false
+                            }
+                          }
                         }
                       },
                       "required": {
-                        "type": "notRequired",
-                        "notRequired": {}
+                        "type": "required",
+                        "required": {}
                       }
                     }
                   },
@@ -1383,7 +1493,7 @@
                 },
                 "enableLayoutUserSwitch": false
               },
-              "description": "Record a corporate decision item for kk or gk with unreviewed legal pack disclosure.",
+              "description": "Record a corporate decision item for a kaisha.company/supported-forms company (kk or godo) with unreviewed legal pack disclosure.",
               "displayName": "Record Corporate Decision",
               "icon": {
                 "type": "blueprint",
@@ -1739,15 +1849,35 @@
                     },
                     "validation": {
                       "allowedValues": {
-                        "type": "text",
-                        "text": {
-                          "type": "text",
-                          "text": {}
+                        "type": "oneOf",
+                        "oneOf": {
+                          "type": "oneOf",
+                          "oneOf": {
+                            "labelledValues": [
+                              {
+                                "label": "approve",
+                                "value": {
+                                  "type": "string",
+                                  "string": "approve"
+                                }
+                              },
+                              {
+                                "label": "reject",
+                                "value": {
+                                  "type": "string",
+                                  "string": "reject"
+                                }
+                              }
+                            ],
+                            "otherValueAllowed": {
+                              "allowed": false
+                            }
+                          }
                         }
                       },
                       "required": {
-                        "type": "notRequired",
-                        "notRequired": {}
+                        "type": "required",
+                        "required": {}
                       }
                     }
                   },
@@ -1829,7 +1959,7 @@
                 },
                 "enableLayoutUserSwitch": false
               },
-              "description": "Record a human-confirmed Ringi approval (proposer self-approval prohibited).",
+              "description": "Record a human Ringi decision (kaisha.ringi/decide: approve or reject; the drafter cannot decide their own ringi).",
               "displayName": "Approve Kaisha Ringi",
               "icon": {
                 "type": "blueprint",
@@ -1993,13 +2123,25 @@
                         "type": "parameterId",
                         "parameterId": "trialBalanceSha256"
                       },
-                      "debitTotalMinor": {
+                      "assetsMinor": {
                         "type": "parameterId",
-                        "parameterId": "debitTotalMinor"
+                        "parameterId": "assetsMinor"
                       },
-                      "creditTotalMinor": {
+                      "liabilitiesMinor": {
                         "type": "parameterId",
-                        "parameterId": "creditTotalMinor"
+                        "parameterId": "liabilitiesMinor"
+                      },
+                      "equityMinor": {
+                        "type": "parameterId",
+                        "parameterId": "equityMinor"
+                      },
+                      "revenueMinor": {
+                        "type": "parameterId",
+                        "parameterId": "revenueMinor"
+                      },
+                      "expensesMinor": {
+                        "type": "parameterId",
+                        "parameterId": "expensesMinor"
                       },
                       "stage": {
                         "type": "parameterId",
@@ -2143,7 +2285,7 @@
                   },
                   "conditionalOverrides": []
                 },
-                "debitTotalMinor": {
+                "assetsMinor": {
                   "defaultValidation": {
                     "display": {
                       "renderHint": {
@@ -2171,7 +2313,91 @@
                   },
                   "conditionalOverrides": []
                 },
-                "creditTotalMinor": {
+                "liabilitiesMinor": {
+                  "defaultValidation": {
+                    "display": {
+                      "renderHint": {
+                        "type": "numericInput",
+                        "numericInput": {}
+                      },
+                      "visibility": {
+                        "type": "editable",
+                        "editable": {}
+                      }
+                    },
+                    "validation": {
+                      "allowedValues": {
+                        "type": "range",
+                        "range": {
+                          "type": "range",
+                          "range": {}
+                        }
+                      },
+                      "required": {
+                        "type": "notRequired",
+                        "notRequired": {}
+                      }
+                    }
+                  },
+                  "conditionalOverrides": []
+                },
+                "equityMinor": {
+                  "defaultValidation": {
+                    "display": {
+                      "renderHint": {
+                        "type": "numericInput",
+                        "numericInput": {}
+                      },
+                      "visibility": {
+                        "type": "editable",
+                        "editable": {}
+                      }
+                    },
+                    "validation": {
+                      "allowedValues": {
+                        "type": "range",
+                        "range": {
+                          "type": "range",
+                          "range": {}
+                        }
+                      },
+                      "required": {
+                        "type": "notRequired",
+                        "notRequired": {}
+                      }
+                    }
+                  },
+                  "conditionalOverrides": []
+                },
+                "revenueMinor": {
+                  "defaultValidation": {
+                    "display": {
+                      "renderHint": {
+                        "type": "numericInput",
+                        "numericInput": {}
+                      },
+                      "visibility": {
+                        "type": "editable",
+                        "editable": {}
+                      }
+                    },
+                    "validation": {
+                      "allowedValues": {
+                        "type": "range",
+                        "range": {
+                          "type": "range",
+                          "range": {}
+                        }
+                      },
+                      "required": {
+                        "type": "notRequired",
+                        "notRequired": {}
+                      }
+                    }
+                  },
+                  "conditionalOverrides": []
+                },
+                "expensesMinor": {
                   "defaultValidation": {
                     "display": {
                       "renderHint": {
@@ -2275,7 +2501,7 @@
                 },
                 "enableLayoutUserSwitch": false
               },
-              "description": "Import a balanced trial balance snapshot linked to a corporate decision.",
+              "description": "Import a trial balance snapshot linked to a corporate decision; balanced means assets = liabilities + equity + (revenue − expenses) (kaisha.books/summarize).",
               "displayName": "Import Trial Balance Snapshot",
               "icon": {
                 "type": "blueprint",
@@ -2293,8 +2519,11 @@
               "decisionId",
               "fiscalPeriod",
               "trialBalanceSha256",
-              "debitTotalMinor",
-              "creditTotalMinor",
+              "assetsMinor",
+              "liabilitiesMinor",
+              "equityMinor",
+              "revenueMinor",
+              "expensesMinor",
               "stage",
               "recordedAt"
             ],
@@ -2348,26 +2577,62 @@
                   "typeClasses": []
                 }
               },
-              "debitTotalMinor": {
-                "id": "debitTotalMinor",
+              "assetsMinor": {
+                "id": "assetsMinor",
                 "type": {
                   "type": "integer",
                   "integer": {}
                 },
                 "displayMetadata": {
-                  "displayName": "DebitTotalMinor",
+                  "displayName": "AssetsMinor",
                   "description": "",
                   "typeClasses": []
                 }
               },
-              "creditTotalMinor": {
-                "id": "creditTotalMinor",
+              "liabilitiesMinor": {
+                "id": "liabilitiesMinor",
                 "type": {
                   "type": "integer",
                   "integer": {}
                 },
                 "displayMetadata": {
-                  "displayName": "CreditTotalMinor",
+                  "displayName": "LiabilitiesMinor",
+                  "description": "",
+                  "typeClasses": []
+                }
+              },
+              "equityMinor": {
+                "id": "equityMinor",
+                "type": {
+                  "type": "integer",
+                  "integer": {}
+                },
+                "displayMetadata": {
+                  "displayName": "EquityMinor",
+                  "description": "",
+                  "typeClasses": []
+                }
+              },
+              "revenueMinor": {
+                "id": "revenueMinor",
+                "type": {
+                  "type": "integer",
+                  "integer": {}
+                },
+                "displayMetadata": {
+                  "displayName": "RevenueMinor",
+                  "description": "",
+                  "typeClasses": []
+                }
+              },
+              "expensesMinor": {
+                "id": "expensesMinor",
+                "type": {
+                  "type": "integer",
+                  "integer": {}
+                },
+                "displayMetadata": {
+                  "displayName": "ExpensesMinor",
                   "description": "",
                   "typeClasses": []
                 }
