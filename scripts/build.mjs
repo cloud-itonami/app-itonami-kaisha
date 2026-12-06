@@ -52,13 +52,13 @@ const descriptor = {
   'local-state': {adapter: 'localstorage', schema: 'itonami.kaisha.state.v2', version: 2},
   workers: [],
   // Encrypted pins of the on-device OSDK store (osdk/on-device.mts; @itonami/series-app/osdk-host
-  // packOperations()). Owner approval 2026-12-06; yataverse.com is operated by Awai Network LLC (US).
+  // packOperations()). Owner approval 2026-12-06; yataverse.com is operated by AWAI Network LLC (US).
   operations: ['upload', 'download'].map(operation => ({
     capability: 'yataverse.store', service: 'awai.fs', operation,
     consent: 'each-operation', 'data-categories': ['encrypted-ontology-snapshot', 'opaque-pack-id'],
     endpoint: {origin: 'https://yataverse.com', routes: [{method: operation === 'upload' ? 'PUT' : 'GET', 'path-prefix': '/awai-drive/v1/packs/', 'query-params': []}]},
     disclosure: {
-      recipient: 'Awai Network LLC', country: 'US', 'country-name': 'アメリカ合衆国',
+      recipient: 'AWAI Network LLC', country: 'US', 'country-name': 'アメリカ合衆国',
       'foreign-info-url': 'https://disclosures.awai.network/network.itonami.kaisha/foreign-info.html#us',
       data: ['暗号化した会社の記録のまとまり（端末の鍵でしか開けません）', 'まとまりの識別子（SHA-256）', '端末の IP アドレス', '送信の時刻', 'ブラウザの種類と版'],
       purpose: '端末内の記録を暗号化したまま yataverse.com に保管し、あとで端末に戻すため',
