@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@itonami/series-app':
-        specifier: github:cloud-itonami/itonami-lib#9fea6f8cfbe62c10fe65cd4d5e0a83017509376c
-        version: https://codeload.github.com/cloud-itonami/itonami-lib/tar.gz/9fea6f8cfbe62c10fe65cd4d5e0a83017509376c
+        specifier: github:cloud-itonami/itonami-lib#baaae4155234a1191de579db9aebed0635dc9303
+        version: https://codeload.github.com/cloud-itonami/itonami-lib/tar.gz/baaae4155234a1191de579db9aebed0635dc9303
     devDependencies:
       '@osdk/api':
         specifier: 2.95.0
@@ -53,8 +53,8 @@ packages:
     resolution: {integrity: sha512-IchNf6dN4tHoMFIn/7OE8LWZ19Y6q/67Bmf6vnGREv8RSbBVb9LPJxEcnwrcwX6ixSvaiGoomAUvu4YSxXrVgw==}
     engines: {node: '>=12'}
 
-  '@itonami/series-app@https://codeload.github.com/cloud-itonami/itonami-lib/tar.gz/9fea6f8cfbe62c10fe65cd4d5e0a83017509376c':
-    resolution: {tarball: https://codeload.github.com/cloud-itonami/itonami-lib/tar.gz/9fea6f8cfbe62c10fe65cd4d5e0a83017509376c}
+  '@itonami/series-app@https://codeload.github.com/cloud-itonami/itonami-lib/tar.gz/baaae4155234a1191de579db9aebed0635dc9303':
+    resolution: {tarball: https://codeload.github.com/cloud-itonami/itonami-lib/tar.gz/baaae4155234a1191de579db9aebed0635dc9303}
     version: 0.1.3
     engines: {node: '>=22.18'}
     hasBin: true
@@ -525,7 +525,7 @@ snapshots:
     dependencies:
       '@jridgewell/trace-mapping': 0.3.9
 
-  '@itonami/series-app@https://codeload.github.com/cloud-itonami/itonami-lib/tar.gz/9fea6f8cfbe62c10fe65cd4d5e0a83017509376c':
+  '@itonami/series-app@https://codeload.github.com/cloud-itonami/itonami-lib/tar.gz/baaae4155234a1191de579db9aebed0635dc9303':
     dependencies:
       '@osdk/api': 2.95.0
       '@osdk/client': 2.95.0

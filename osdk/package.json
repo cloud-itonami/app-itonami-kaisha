@@ -27,6 +27,6 @@
     "typescript": "5.9.3"
   },
   "dependencies": {
-    "@itonami/series-app": "github:cloud-itonami/itonami-lib#9fea6f8cfbe62c10fe65cd4d5e0a83017509376c"
+    "@itonami/series-app": "github:cloud-itonami/itonami-lib#baaae4155234a1191de579db9aebed0635dc9303"
   }
 }
