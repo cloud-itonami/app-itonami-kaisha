@@ -12,8 +12,8 @@
     "build:sdk": "tsc --module NodeNext --target ES2022 --strict --skipLibCheck --declaration --outDir sdk/dist sdk/index.ts",
     "check:sdk": "node generate-sdk.mts",
     "check:types": "pnpm run build:sdk && tsc --noEmit",
-    "test": "pnpm run build:sdk && node --test osdk.test.mts",
-    "check": "pnpm run check:sdk && pnpm run check:types && node --test osdk.test.mts && pnpm run check:conformance",
+    "test": "pnpm run build:sdk && node --test osdk.test.mts on-device.test.mts",
+    "check": "pnpm run check:sdk && pnpm run check:types && node --test osdk.test.mts on-device.test.mts && pnpm run check:conformance",
     "check:conformance": "node --test conformance/conformance.test.mts"
   },
   "devDependencies": {
@@ -25,5 +25,8 @@
     "@types/node": "24.13.2",
     "nbb": "1.5.211",
     "typescript": "5.9.3"
+  },
+  "dependencies": {
+    "@itonami/series-app": "github:cloud-itonami/itonami-lib#9fea6f8cfbe62c10fe65cd4d5e0a83017509376c"
   }
 }
