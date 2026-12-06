@@ -14,7 +14,7 @@ export namespace recordCorporateDecision {
     companyType: {
       displayName: 'CompanyType';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'string';
     };
     decisionId: {
@@ -62,10 +62,10 @@ export namespace recordCorporateDecision {
   };
 
   /**
-   * Record a corporate decision item for kk or gk with unreviewed legal pack disclosure.
+   * Record a corporate decision item for a kaisha.company/supported-forms company (kk or godo) with unreviewed legal pack disclosure.
    */
   export interface Params {
-    readonly companyType?: ActionParam.PrimitiveType<'string'> | null;
+    readonly companyType: ActionParam.PrimitiveType<'string'>;
 
     readonly decisionId?: ActionParam.PrimitiveType<'string'> | null;
 
@@ -85,7 +85,7 @@ export namespace recordCorporateDecision {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Record a corporate decision item for kk or gk with unreviewed legal pack disclosure.
+     * Record a corporate decision item for a kaisha.company/supported-forms company (kk or godo) with unreviewed legal pack disclosure.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: recordCorporateDecision.Params,
@@ -100,13 +100,13 @@ export namespace recordCorporateDecision {
 }
 
 /**
- * Record a corporate decision item for kk or gk with unreviewed legal pack disclosure.
+ * Record a corporate decision item for a kaisha.company/supported-forms company (kk or godo) with unreviewed legal pack disclosure.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} [companyType]
+ * @param {ActionParam.PrimitiveType<"string">} companyType
  * @param {ActionParam.PrimitiveType<"string">} [decisionId]
  * @param {ActionParam.PrimitiveType<"string">} [proposerId]
  * @param {ActionParam.PrimitiveType<"boolean">} [representativeAuthorityVerified]
@@ -118,7 +118,7 @@ export namespace recordCorporateDecision {
 export interface recordCorporateDecision extends ActionDefinition<recordCorporateDecision.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'recordCorporateDecision';
-    description: 'Record a corporate decision item for kk or gk with unreviewed legal pack disclosure.';
+    description: 'Record a corporate decision item for a kaisha.company/supported-forms company (kk or godo) with unreviewed legal pack disclosure.';
     displayName: 'Record Corporate Decision';
     modifiedEntities: {
       CorporateDecision: {

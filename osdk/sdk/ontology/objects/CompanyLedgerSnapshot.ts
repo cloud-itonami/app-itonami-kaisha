@@ -17,11 +17,14 @@ import type {
 
 export namespace CompanyLedgerSnapshot {
   export type PropertyKeys =
-    | 'creditTotalMinor'
-    | 'debitTotalMinor'
+    | 'assetsMinor'
     | 'decisionId'
+    | 'equityMinor'
+    | 'expensesMinor'
     | 'fiscalPeriod'
+    | 'liabilitiesMinor'
     | 'recordedAt'
+    | 'revenueMinor'
     | 'snapshotId'
     | 'stage'
     | 'trialBalanceSha256';
@@ -34,15 +37,9 @@ export namespace CompanyLedgerSnapshot {
     /**
      *   property status: active
      *
-     *   display name: 'CreditTotalMinor'
+     *   display name: 'AssetsMinor'
      */
-    readonly creditTotalMinor: $PropType['integer'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DebitTotalMinor'
-     */
-    readonly debitTotalMinor: $PropType['integer'] | undefined;
+    readonly assetsMinor: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -52,15 +49,39 @@ export namespace CompanyLedgerSnapshot {
     /**
      *   property status: active
      *
+     *   display name: 'EquityMinor'
+     */
+    readonly equityMinor: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ExpensesMinor'
+     */
+    readonly expensesMinor: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'FiscalPeriod'
      */
     readonly fiscalPeriod: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
+     *   display name: 'LiabilitiesMinor'
+     */
+    readonly liabilitiesMinor: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'RecordedAt'
      */
     readonly recordedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RevenueMinor'
+     */
+    readonly revenueMinor: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -129,15 +150,9 @@ export interface CompanyLedgerSnapshot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreditTotalMinor'
+       *   display name: 'AssetsMinor'
        */
-      creditTotalMinor: $PropertyDef<'integer', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DebitTotalMinor'
-       */
-      debitTotalMinor: $PropertyDef<'integer', 'nullable', 'single'>;
+      assetsMinor: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -147,15 +162,39 @@ export interface CompanyLedgerSnapshot extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'EquityMinor'
+       */
+      equityMinor: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ExpensesMinor'
+       */
+      expensesMinor: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'FiscalPeriod'
        */
       fiscalPeriod: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
+       *   display name: 'LiabilitiesMinor'
+       */
+      liabilitiesMinor: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'RecordedAt'
        */
       recordedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RevenueMinor'
+       */
+      revenueMinor: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *

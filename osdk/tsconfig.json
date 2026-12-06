@@ -10,5 +10,5 @@
     "resolveJsonModule": true,
     "types": ["node"]
   },
-  "include": ["*.mts"]
+  "include": ["*.mts", "conformance/*.mts"]
 }

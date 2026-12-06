@@ -1,4 +1,10 @@
 import { defineCreateObjectAction, defineLink, defineObject } from "@osdk/maker";
+import { KAISHA_COMPANY_FORMS, RINGI_DECISIONS } from "./semantic-view.mts";
+
+const oneOf = (values: readonly string[]) => ({
+  type: "oneOf" as const,
+  oneOf: values.map((value) => ({ label: value, value: { type: "string" as const, string: value } })),
+});
 
 const str = () => ({ type: "string" as const });
 const int = () => ({ type: "integer" as const });
@@ -55,8 +61,11 @@ export const companyLedgerSnapshot = defineObject({
     decisionId: str(),
     fiscalPeriod: str(),
     trialBalanceSha256: str(),
-    debitTotalMinor: int(),
-    creditTotalMinor: int(),
+    assetsMinor: int(),
+    liabilitiesMinor: int(),
+    equityMinor: int(),
+    revenueMinor: int(),
+    expensesMinor: int(),
     stage: str(),
     recordedAt: ts(),
   },
@@ -80,22 +89,51 @@ export const recordCorporateDecision = defineCreateObjectAction({
   objectType: corporateDecision,
   apiName: "record-corporate-decision",
   displayName: "Record Corporate Decision",
-  description: "Record a corporate decision item for kk or gk with unreviewed legal pack disclosure.",
+  description:
+    "Record a corporate decision item for a kaisha.company/supported-forms company (kk or godo) with unreviewed legal pack disclosure.",
   primaryKeyOption: "userInput",
+  parameterOrdering: [
+    "decisionId",
+    "companyType",
+    "resolutionKind",
+    "reviewStatus",
+    "representativeAuthorityVerified",
+    "proposerId",
+    "status",
+    "updatedAt",
+  ],
+  parameterConfiguration: {
+    companyType: { customParameterType: "string", required: true, allowedValues: oneOf(KAISHA_COMPANY_FORMS) },
+  },
 });
 
 export const approveKaishaRingi = defineCreateObjectAction({
   objectType: ringiApproval,
   apiName: "approve-kaisha-ringi",
   displayName: "Approve Kaisha Ringi",
-  description: "Record a human-confirmed Ringi approval (proposer self-approval prohibited).",
+  description:
+    "Record a human Ringi decision (kaisha.ringi/decide: approve or reject; the drafter cannot decide their own ringi).",
   primaryKeyOption: "userInput",
+  parameterOrdering: [
+    "approvalId",
+    "decisionId",
+    "proposerId",
+    "approverId",
+    "actorKind",
+    "approvalDecision",
+    "confirmationCardId",
+    "decidedAt",
+  ],
+  parameterConfiguration: {
+    approvalDecision: { customParameterType: "string", required: true, allowedValues: oneOf(RINGI_DECISIONS) },
+  },
 });
 
 export const importTrialBalanceSnapshot = defineCreateObjectAction({
   objectType: companyLedgerSnapshot,
   apiName: "import-trial-balance-snapshot",
   displayName: "Import Trial Balance Snapshot",
-  description: "Import a balanced trial balance snapshot linked to a corporate decision.",
+  description:
+    "Import a trial balance snapshot linked to a corporate decision; balanced means assets = liabilities + equity + (revenue − expenses) (kaisha.books/summarize).",
   primaryKeyOption: "userInput",
 });

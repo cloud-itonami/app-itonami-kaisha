@@ -20,7 +20,7 @@ export namespace approveKaishaRingi {
     approvalDecision: {
       displayName: 'ApprovalDecision';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'string';
     };
     approvalId: {
@@ -62,12 +62,12 @@ export namespace approveKaishaRingi {
   };
 
   /**
-   * Record a human-confirmed Ringi approval (proposer self-approval prohibited).
+   * Record a human Ringi decision (kaisha.ringi/decide: approve or reject; the drafter cannot decide their own ringi).
    */
   export interface Params {
     readonly actorKind?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly approvalDecision?: ActionParam.PrimitiveType<'string'> | null;
+    readonly approvalDecision: ActionParam.PrimitiveType<'string'>;
 
     readonly approvalId?: ActionParam.PrimitiveType<'string'> | null;
 
@@ -85,7 +85,7 @@ export namespace approveKaishaRingi {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Record a human-confirmed Ringi approval (proposer self-approval prohibited).
+     * Record a human Ringi decision (kaisha.ringi/decide: approve or reject; the drafter cannot decide their own ringi).
      */
     applyAction<OP extends ApplyActionOptions>(
       args: approveKaishaRingi.Params,
@@ -100,14 +100,14 @@ export namespace approveKaishaRingi {
 }
 
 /**
- * Record a human-confirmed Ringi approval (proposer self-approval prohibited).
+ * Record a human Ringi decision (kaisha.ringi/decide: approve or reject; the drafter cannot decide their own ringi).
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"string">} [actorKind]
- * @param {ActionParam.PrimitiveType<"string">} [approvalDecision]
+ * @param {ActionParam.PrimitiveType<"string">} approvalDecision
  * @param {ActionParam.PrimitiveType<"string">} [approvalId]
  * @param {ActionParam.PrimitiveType<"string">} [approverId]
  * @param {ActionParam.PrimitiveType<"string">} [confirmationCardId]
@@ -118,7 +118,7 @@ export namespace approveKaishaRingi {
 export interface approveKaishaRingi extends ActionDefinition<approveKaishaRingi.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'approveKaishaRingi';
-    description: 'Record a human-confirmed Ringi approval (proposer self-approval prohibited).';
+    description: 'Record a human Ringi decision (kaisha.ringi/decide: approve or reject; the drafter cannot decide their own ringi).';
     displayName: 'Approve Kaisha Ringi';
     modifiedEntities: {
       RingiApproval: {

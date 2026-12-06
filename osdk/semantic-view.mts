@@ -2,12 +2,38 @@ export type ActorKind = "human" | "agent";
 export type ConfirmMode = "none" | "card";
 export type KaishaNounVerb = "kaisha.decision.record" | "kaisha.ringi.approve" | "kaisha.ledger.import";
 
+/** kaisha.company/supported-forms (kk = 株式会社, godo = 合同会社). */
+export const KAISHA_COMPANY_FORMS = ["godo", "kk"] as const;
+/** The decisions kaisha.ringi/decide accepts. */
+export const RINGI_DECISIONS = ["approve", "reject"] as const;
+
+export interface TrialBalanceTotals {
+  readonly assetsMinor: number;
+  readonly liabilitiesMinor: number;
+  readonly equityMinor: number;
+  readonly revenueMinor: number;
+  readonly expensesMinor: number;
+}
+
+/**
+ * kaisha.books/summarize :balanced? — before closing entries,
+ * assets = liabilities + equity + (revenue − expenses). Not debit = credit:
+ * the trial balance kaisha imports is per category, not per side.
+ */
+export function trialBalanceBalanced(t: TrialBalanceTotals): boolean {
+  const values = [t.assetsMinor, t.liabilitiesMinor, t.equityMinor, t.revenueMinor, t.expensesMinor];
+  if (!values.every(Number.isSafeInteger)) return false;
+  return t.assetsMinor === t.liabilitiesMinor + t.equityMinor + (t.revenueMinor - t.expensesMinor);
+}
+
 export interface KaishaOperationSpec {
   readonly nounVerb: KaishaNounVerb;
   readonly actionApiName: string;
   readonly targetObjectApiName: string;
   readonly confirmMode: ConfirmMode;
   readonly humanOnly: boolean;
+  /** The kaisha.approval op this operation is, or null when kaisha has no such op. */
+  readonly implementationOp: string | null;
   readonly summaryJa: string;
 }
 
@@ -18,6 +44,7 @@ export const KAISHA_SEMANTIC_OPERATIONS: readonly KaishaOperationSpec[] = [
     targetObjectApiName: "CorporateDecision",
     confirmMode: "none",
     humanOnly: false,
+    implementationOp: null,
     summaryJa: "会社法手続き・決議案件を未レビュー開示付きで記録する",
   },
   {
@@ -26,6 +53,7 @@ export const KAISHA_SEMANTIC_OPERATIONS: readonly KaishaOperationSpec[] = [
     targetObjectApiName: "RingiApproval",
     confirmMode: "card",
     humanOnly: true,
+    implementationOp: "ringi.decide",
     summaryJa: "起案者の自己承認を禁止したうえで稟議承認を記録する",
   },
   {
@@ -34,6 +62,7 @@ export const KAISHA_SEMANTIC_OPERATIONS: readonly KaishaOperationSpec[] = [
     targetObjectApiName: "CompanyLedgerSnapshot",
     confirmMode: "card",
     humanOnly: false,
+    implementationOp: null,
     summaryJa: "貸借一致を確認済みの残高試算表スナップショットを取り込む",
   },
 ] as const;
@@ -68,7 +97,7 @@ export function validateKaishaOperation(input: ValidateKaishaInput): KaishaOpera
 
   if (input.nounVerb === "kaisha.decision.record") {
     const companyType = String(input.fields.companyType ?? "");
-    if (companyType !== "kk" && companyType !== "gk") {
+    if (!(KAISHA_COMPANY_FORMS as readonly string[]).includes(companyType)) {
       throw new Error("KAISHA_UNSUPPORTED_COMPANY_TYPE");
     }
     if (String(input.fields.reviewStatus ?? "") !== "unreviewed") {
@@ -86,12 +115,20 @@ export function validateKaishaOperation(input: ValidateKaishaInput): KaishaOpera
     if (proposerId === approverId) {
       throw new Error("PROPOSER_SELF_APPROVAL_FORBIDDEN");
     }
+    if (!(RINGI_DECISIONS as readonly string[]).includes(String(input.fields.approvalDecision ?? ""))) {
+      throw new Error("KAISHA_RINGI_INVALID_DECISION");
+    }
   }
 
   if (input.nounVerb === "kaisha.ledger.import") {
-    const debit = Number(input.fields.debitTotalMinor);
-    const credit = Number(input.fields.creditTotalMinor);
-    if (!Number.isSafeInteger(debit) || !Number.isSafeInteger(credit) || debit < 0 || debit !== credit) {
+    const totals = {
+      assetsMinor: Number(input.fields.assetsMinor),
+      liabilitiesMinor: Number(input.fields.liabilitiesMinor),
+      equityMinor: Number(input.fields.equityMinor),
+      revenueMinor: Number(input.fields.revenueMinor),
+      expensesMinor: Number(input.fields.expensesMinor),
+    };
+    if (!trialBalanceBalanced(totals)) {
       throw new Error("KAISHA_UNBALANCED_TRIAL_BALANCE");
     }
     const sha = String(input.fields.trialBalanceSha256 ?? "");
