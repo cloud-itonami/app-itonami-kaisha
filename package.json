@@ -3,15 +3,18 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "packageManager": "pnpm@10.17.1",
   "license": "Apache-2.0",
   "scripts": {
-    "build": "node scripts/build.mjs",
+    "build": "bb ui && node scripts/build.mjs",
     "test:ui": "node scripts/test-approval-ui.mjs",
+    "test:browser": "node --test test/*.browser.js",
     "tauri": "tauri",
-    "build:desktop": "npm run build && tauri build --no-bundle",
-    "build:android": "npm run build && tauri android build --apk --target aarch64"
+    "build:desktop": "pnpm run build && tauri build --no-bundle",
+    "build:android": "pnpm run build && tauri android build --apk --target aarch64"
   },
   "devDependencies": {
-    "@tauri-apps/cli": "3.0.0-alpha.6"
+    "@tauri-apps/cli": "3.0.0-alpha.6",
+    "playwright-core": "1.65.1"
   }
 }

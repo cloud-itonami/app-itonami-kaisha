@@ -55,9 +55,10 @@
 ```bash
 bb test                  # test（clojure -M:test でも同じ）
 bb ui                    # 画面の JS（JVM で shadow-cljs）
-npm run build            # dist/ を組み立てる（bb ui の後）
+pnpm run build           # 画面のビルドと dist/ の組み立て
+pnpm run test:browser    # Headless Chrome runtime UI tests against dist/ (optional CHROME_BIN)
 cargo build --features custom-protocol --manifest-path src-tauri/Cargo.toml   # desktop
-npm run build:android    # Android APK（JDK・SDK・NDK が必要。未検証）
+pnpm run build:android   # Android APK（JDK・SDK・NDK が必要。未検証）
 ```
 
 ## 現状（2026-11-18）
