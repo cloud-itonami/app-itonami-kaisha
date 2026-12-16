@@ -1,0 +1,94 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-kaisha-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiKaisha",
+  "ontologySha256": "c8a9a6109cb58a244883e34a3c64a5a94bb99e1efd485706ec2fbd42b67b180e",
+  "ontologyMetadataSha256": "ecc450d87080da216fece47b4e3b9561f8b97d4ca631f8a74ef4e17e8b536ffb",
+  "sdkTreeSha256": "1259e38420d51f3fd5f99edcfba4925e5b1c5d55918a8c73762f5378f5172e01",
+  "fileCount": 21,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "9e03efa4a8513fa73ad371f7ff6f84bd5634c3ecbee2d47b4c77544359bcb78e"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "8ad3f857d1e49da24a9670dd26a34774abc3d3f44db344fd28d0447e4fb3d312"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "5f5b5ed0b8dd04a10487ea1ad1f6d492f38aaa55f58e3efeb20d614a9e200197"
+    },
+    {
+      "path": "sdk/ontology/actions/approveRingiKikaku.ts",
+      "sha256": "333fb160d810a76aa7f60f999becfb327f29e7a2c3e1d230dc75933e14cf7920"
+    },
+    {
+      "path": "sdk/ontology/actions/importKaikeiShouruishouSnapshot.ts",
+      "sha256": "8f1677cbe885ab474671e19d30c5d603a9f9d5ab91a231ea0b5b2d6b7c515544"
+    },
+    {
+      "path": "sdk/ontology/actions/recordTorishimariyakuKaiinKetsugi.ts",
+      "sha256": "ee9608a0d78722ad4fd666a9ad6affd9c8c567cf0d97f7924c87e19e338ecb5f"
+    },
+    {
+      "path": "sdk/ontology/actions/registerHoujinHoujinShuuzoku.ts",
+      "sha256": "f9bcf5e37ff43a76c6323ba4edd3a29f3c663f132d1157c4a437533f7ae2bcb5"
+    },
+    {
+      "path": "sdk/ontology/actions/updateKaishaHoujinKakusha.ts",
+      "sha256": "f7eca9604d31661a67bccc011394e3380a8a5593d0489b1c7c0c7b68d24ec85d"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "ac53fde8353c9801d02af7d3d3bfeb11ad11ae20d715e847a3bde7fb8a24ea8b"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "a67e2f7d42bb0988bab2b075176b1d9c0d11e85cc3356d0cc903dd1716ad651e"
+    },
+    {
+      "path": "sdk/ontology/objects/HoujinHoujinShuuzoku.ts",
+      "sha256": "ed5d5f8165a9cfc0650eb7a13126ff641a0333a1e15a095e6710ff6f56573592"
+    },
+    {
+      "path": "sdk/ontology/objects/HoujinZeishouKakusha.ts",
+      "sha256": "7189c2288732176d5dd451a60bb8bafbf3bd75e81326614745bde2605f6298fb"
+    },
+    {
+      "path": "sdk/ontology/objects/KaikeiShouruishou.ts",
+      "sha256": "bd9daf8814981145e225ee7721fa24e8182fd3834d835500d96f715475d80761"
+    },
+    {
+      "path": "sdk/ontology/objects/KaishaHoujin.ts",
+      "sha256": "535a9d7f499c7a1d57f798b3890f2152bbe8fa95f3073f9b19d89d19fa2098eb"
+    },
+    {
+      "path": "sdk/ontology/objects/RepositoryAnchor.ts",
+      "sha256": "c25e190eac73ef544ec6b34ef7a0dc91d46208bed894b8660808044a7e0e12e2"
+    },
+    {
+      "path": "sdk/ontology/objects/RingiKikaku.ts",
+      "sha256": "b29ec7fd58b925c11f0a586073be2d14763ba068c6a0d17b2eadc171a14658a9"
+    },
+    {
+      "path": "sdk/ontology/objects/SekaiShushuDomain.ts",
+      "sha256": "198c7b6c380c676d8ae999b868be293a735ed0ee3f31d59aac0dc42bff901209"
+    },
+    {
+      "path": "sdk/ontology/objects/TorishimariyakuKaiinKetsugi.ts",
+      "sha256": "d61edf8b60b5b27f189c886280881739a8c909bdfb7fc2978e909e3d738e89ab"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}

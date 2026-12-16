@@ -1,0 +1,136 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-kaisha
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.kaishahoujinkaishakaigyou.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
+  (:authority "cloud-itonami/app-itonami-kaisha")
+  (:iri-base "https://itonami.cloud/ns/kaisha-houjin-kaisha-kaigyou#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
+
+  (class :kaisha-houjin-kaisha-kaigyou/KaishaHoujin
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kaisha-houjin-kaisha-kaigyou/houjinId)
+    (:required [:kaisha-houjin-kaisha-kaigyou/houjinId :kaisha-houjin-kaisha-kaigyou/houjinShurui :kaisha-houjin-kaisha-kaigyou/shihonKin :kaisha-houjin-kaisha-kaigyou/honshoChijima :kaisha-houjin-kaisha-kaigyou/jishuKaiji :kaisha-houjin-kaisha-kaigyou/jishuKaijiBashu :kaisha-houjin-kaisha-kaigyou/teikanKakusha])
+    (:invariant "houjinShurui must be either 'kabushiki-gaisha' or 'godo-kaisha'; torishimariyakuKaiinSuu must be >= 1 for kabushiki-gaisha.")
+    (:meaning "Root entity governing all corporate governance objects"))
+
+  (class :kaisha-houjin-kaisha-kaigyou/RingiKikaku
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kaisha-houjin-kaisha-kaigyou/ringiId)
+    (:required [:kaisha-houjin-kaisha-kaigyou/ringiId :kaisha-houjin-kaisha-kaigyou/houjinId :kaisha-houjin-kaisha-kaigyou/kikakushaId :kaisha-houjin-kaisha-kaigyou/kenmeiShurui :kaisha-houjin-kaisha-kaigyou/torishimariyakuKaiinKekka :kaisha-houjin-kaisha-kaigyou/shouhinKakusha :kaisha-houjin-kaisha-kaigyou/shouhinKakushaKakusha])
+    (:invariant "shouhinKakusha must be true (self-approval prohibited); if torishimariyakuKaiinKekka is true, a linked TorishimariyakuKaiinKetsugi must exis")
+    (:meaning "Proposal lifecycle enforcing approval rules"))
+
+  (class :kaisha-houjin-kaisha-kaigyou/TorishimariyakuKaiinKetsugi
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kaisha-houjin-kaisha-kaigyou/ketsugiId)
+    (:required [:kaisha-houjin-kaisha-kaigyou/ketsugiId :kaisha-houjin-kaisha-kaigyou/houjinId :kaisha-houjin-kaisha-kaigyou/shuukaiBasho :kaisha-houjin-kaisha-kaigyou/shuukaiTsushinBasho :kaisha-houjin-kaisha-kaigyou/shuukaiTsushinKikan :kaisha-houjin-kaisha-kaigyou/shuukaiSuu :kaisha-houjin-kaisha-kaigyou/ketsugiKikakusha])
+    (:invariant "shuukaiSuu must be >= 2 for valid quorum (普通決議); if houjinHoujinKetsugi is true, shuukaiSuu must be >= 3 (特別決議).")
+    (:meaning "Board resolution record with quorum validation"))
+
+  (class :kaisha-houjin-kaisha-kaigyou/HoujinZeishouKakusha
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kaisha-houjin-kaisha-kaigyou/zeishouId)
+    (:required [:kaisha-houjin-kaisha-kaigyou/zeishouId :kaisha-houjin-kaisha-kaigyou/houjinId :kaisha-houjin-kaisha-kaigyou/jishuKaijiBasho :kaisha-houjin-kaisha-kaigyou/shinkokuKikanBasho :kaisha-houjin-kaisha-kaigyou/shinkokuBasho :kaisha-houjin-kaisha-kaigyou/shinkokuBashoBasho :kaisha-houjin-kaisha-kaigyou/shinkokuBashoBashoBasho])
+    (:invariant "shinkokuKikanBasho must be exactly 2 months after jishuKaijiBasho (National Tax Act Art. 74); shinkokuBashoBasho must be true if shinkokuBas")
+    (:meaning "Tax filing deadline tracker"))
+
+  (class :kaisha-houjin-kaisha-kaigyou/KaikeiShouruishou
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kaisha-houjin-kaisha-kaigyou/shouruishouId)
+    (:required [:kaisha-houjin-kaisha-kaigyou/shouruishouId :kaisha-houjin-kaisha-kaigyou/houjinId :kaisha-houjin-kaisha-kaigyou/shouruishouShurui :kaisha-houjin-kaisha-kaigyou/sakuseiBasho :kaisha-houjin-kaisha-kaigyou/kansaBasho :kaisha-houjin-kaisha-kaigyou/torishimariyakuKaiinShouhinBasho :kaisha-houjin-kaisha-kaigyou/shuukaiShouhinBasho])
+    (:invariant "koukokuBasho must not be null unless torishimariyakuKaiinShouhinBasho and shuukaiShouhinBasho are both non-null (Companies Act Art. 438/440")
+    (:meaning "Financial statement lifecycle state machine"))
+
+  (class :kaisha-houjin-kaisha-kaigyou/HoujinHoujinShuuzoku
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :kaisha-houjin-kaisha-kaigyou/shuuzokuId)
+    (:required [:kaisha-houjin-kaisha-kaigyou/shuuzokuId :kaisha-houjin-kaisha-kaigyou/houjinId :kaisha-houjin-kaisha-kaigyou/shuuzokuShurui :kaisha-houjin-kaisha-kaigyou/shuuzokuBasho :kaisha-houjin-kaisha-kaigyou/shuuzokuBashoBasho :kaisha-houjin-kaisha-kaigyou/shuuzokuBashoBashoBasho :kaisha-houjin-kaisha-kaigyou/shuuzokuBashoBashoBashoBasho])
+    (:invariant "shuuzokuBashoBasho must be true only if shuuzokuBashoBashoBashoBasho is true (representative authority verified) and shuuzokuBasho is not nu")
+    (:meaning "Administrative filing with deadline computation"))
+
+  (relation :kaisha-houjin-kaisha-kaigyou/houjinHasRingiKikaku
+    (:from :kaisha-houjin-kaisha-kaigyou/KaishaHoujin)
+    (:to :kaisha-houjin-kaisha-kaigyou/RingiKikaku)
+    (:foreign-key :kaisha-houjin-kaisha-kaigyou/houjinId))
+
+  (relation :kaisha-houjin-kaisha-kaigyou/houjinHasTorishimariyakuKaiinKetsugi
+    (:from :kaisha-houjin-kaisha-kaigyou/KaishaHoujin)
+    (:to :kaisha-houjin-kaisha-kaigyou/TorishimariyakuKaiinKetsugi)
+    (:foreign-key :kaisha-houjin-kaisha-kaigyou/houjinId))
+
+  (relation :kaisha-houjin-kaisha-kaigyou/houjinHasHoujinZeishouKakusha
+    (:from :kaisha-houjin-kaisha-kaigyou/KaishaHoujin)
+    (:to :kaisha-houjin-kaisha-kaigyou/HoujinZeishouKakusha)
+    (:foreign-key :kaisha-houjin-kaisha-kaigyou/houjinId))
+
+  (relation :kaisha-houjin-kaisha-kaigyou/houjinHasKaikeiShouruishou
+    (:from :kaisha-houjin-kaisha-kaigyou/KaishaHoujin)
+    (:to :kaisha-houjin-kaisha-kaigyou/KaikeiShouruishou)
+    (:foreign-key :kaisha-houjin-kaisha-kaigyou/houjinId))
+
+  (relation :kaisha-houjin-kaisha-kaigyou/houjinHasHoujinHoujinShuuzoku
+    (:from :kaisha-houjin-kaisha-kaigyou/KaishaHoujin)
+    (:to :kaisha-houjin-kaisha-kaigyou/HoujinHoujinShuuzoku)
+    (:foreign-key :kaisha-houjin-kaisha-kaigyou/houjinId))
+
+  (cross-relation :kaisha-houjin-kaisha-kaigyou/kaishaHoujinKaishaKaigyouToRepositoryAnchor
+    (:from :kaisha-houjin-kaisha-kaigyou/KaishaHoujin)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :kaisha-houjin-kaisha-kaigyou/repositoryAnchorId))
+
+  (cross-relation :kaisha-houjin-kaisha-kaigyou/kaishaHoujinKaishaKaigyouToCanonicalParent
+    (:from :kaisha-houjin-kaisha-kaigyou/KaishaHoujin)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :kaisha-houjin-kaisha-kaigyou/canonicalTargetId))
+
+  (action :kaisha-houjin-kaisha-kaigyou/approve-ringi-kikaku
+    (:target :kaisha-houjin-kaisha-kaigyou/RingiKikaku)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Approve a ringi proposal, enforcing the proposer self-approval prohibition (Companies Act Art. 349) and recording the approver identity."))
+
+  (action :kaisha-houjin-kaisha-kaigyou/record-torishimariyaku-kaiin-ketsugi
+    (:target :kaisha-houjin-kaisha-kaigyou/TorishimariyakuKaiinKetsugi)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record a board resolution with quorum calculation, notice period verification, and voting result under Companies Act Art. 309/318/341."))
+
+  (action :kaisha-houjin-kaisha-kaigyou/import-kaikei-shouruishou-snapshot
+    (:target :kaisha-houjin-kaisha-kaigyou/KaikeiShouruishou)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Import a trial balance snapshot (残高試算表 CSV) and initiate the financial statement lifecycle (作成 → 監査 → 取締役会承認 → 定時総会承認 → 公告)."))
+
+  (action :kaisha-houjin-kaisha-kaigyou/register-houjin-houjin-shuuzoku
+    (:target :kaisha-houjin-kaisha-kaigyou/HoujinHoujinShuuzoku)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Register an administrative filing (e.g. head office transfer) and compute the statutory deadline from the e-Gov procedure pack."))
+
+  (action :kaisha-houjin-kaisha-kaigyou/update-kaisha-houjin-kakusha
+    (:target :kaisha-houjin-kaisha-kaigyou/KaishaHoujin)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Update company basic information or officer roster, triggering recalculation of statutory deadlines (任期満了, 変更登記期限)."))
+
+)

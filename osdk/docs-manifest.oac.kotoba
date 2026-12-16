@@ -1,0 +1,36 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-kaisha
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.kaishahoujinkaishakaigyou.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-kaisha")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 4)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 2611)
+    (:md/sha256 "38f5b1fba64fafed8cb288e98ea2aee7041d1510cd86c99c668bc3da08208e07"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "README.md")
+    (:md/role :readme)
+    (:md/bytes 6438)
+    (:md/sha256 "35a9e58f8be00eb34b0907283ed5efaa518ab258293ea9188f71837fbde6ab16"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "docs/design-decisions.md")
+    (:md/role :doc)
+    (:md/bytes 17478)
+    (:md/sha256 "5a1f99d0220a62bd59d3baada9d14d0e3f9f2f8bf5daa4629fcacdafa12719a1"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "docs/identity-integration.md")
+    (:md/role :doc)
+    (:md/bytes 3757)
+    (:md/sha256 "37c3b35b391bfb32aca691777edd1653dc7db96e3e4e90f2c4610717f434969d"))
+
+)

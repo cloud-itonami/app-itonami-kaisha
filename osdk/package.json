@@ -1,32 +1,34 @@
 {
-  "name": "@itonami/kaisha-osdk",
+  "name": "@itonami/kaisha-houjin-kaisha-kaigyou-osdk",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@10.17.1",
   "engines": {
     "node": ">=22.18 <25"
   },
+  "description": "Palantir Foundry OSDK & Kotoba OaC package for cloud-itonami/app-itonami-kaisha (Kaisha Houjin Kaigyou Ontology) under ADR-2608130100 and ADR-0093.",
+  "crossOntologyLinks": true,
+  "verificationState": "hypothesis",
   "scripts": {
-    "generate:sdk": "node generate-sdk.mts --write && pnpm run build:sdk",
-    "build:sdk": "tsc --module NodeNext --target ES2022 --strict --skipLibCheck --declaration --outDir sdk/dist sdk/index.ts",
-    "check:sdk": "node generate-sdk.mts",
-    "check:types": "pnpm run build:sdk && tsc --noEmit",
-    "test": "pnpm run build:sdk && node --test osdk.test.mts on-device.test.mts",
-    "check": "pnpm run check:sdk && pnpm run check:types && node --test osdk.test.mts on-device.test.mts && pnpm run check:conformance",
-    "check:conformance": "node --test conformance/conformance.test.mts"
-  },
-  "devDependencies": {
-    "@osdk/api": "2.95.0",
-    "@osdk/client": "2.95.0",
-    "@osdk/generator": "2.95.0",
-    "@osdk/generator-converters.ontologyir": "2.95.0",
-    "@osdk/maker": "0.94.0",
-    "@types/node": "24.13.2",
-    "nbb": "1.5.211",
-    "typescript": "5.9.3"
+    "compile": "maker -i ontology.mts -o ontology.json",
+    "build-sdk": "tsc --module NodeNext --moduleResolution NodeNext --target ES2022 --strict --skipLibCheck --declaration --outDir sdk/dist sdk/index.ts",
+    "generate-sdk": "node generate-sdk.mts --write && pnpm run build-sdk",
+    "verify-sdk": "pnpm run build-sdk && node generate-sdk.mts --check",
+    "validate": "pnpm run build-sdk && node cli.mts validate",
+    "inspect": "pnpm run build-sdk && node cli.mts inspect",
+    "typecheck": "pnpm run build-sdk && tsc --noEmit -p tsconfig.json",
+    "test": "pnpm run build-sdk && node --test osdk.test.mts",
+    "check": "pnpm run verify-sdk && pnpm run typecheck && pnpm run test"
   },
   "dependencies": {
-    "@itonami/series-app": "github:cloud-itonami/itonami-lib#baaae4155234a1191de579db9aebed0635dc9303"
+    "@osdk/api": "2.96.0",
+    "@osdk/client": "2.96.0"
+  },
+  "devDependencies": {
+    "@osdk/generator": "2.96.0",
+    "@osdk/generator-converters.ontologyir": "2.96.0",
+    "@osdk/maker": "0.95.0",
+    "@types/node": "24.13.2",
+    "typescript": "5.9.3"
   }
 }

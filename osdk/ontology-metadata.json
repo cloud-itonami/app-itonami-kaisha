@@ -1,0 +1,2746 @@
+{
+  "actionTypes": {
+    "approve-ringi-kikaku": {
+      "apiName": "approve-ringi-kikaku",
+      "description": "Approve a ringi proposal, enforcing the proposer self-approval prohibition (Companies Act Art. 349) and recording the approver identity.",
+      "displayName": "稟議承認",
+      "operations": [
+        {
+          "objectTypeApiName": "RingiKikaku",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "houjinId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "HoujinId",
+          "required": true,
+          "typeClasses": []
+        },
+        "kenmeiShurui": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "KenmeiShurui",
+          "required": true,
+          "typeClasses": []
+        },
+        "kikakushaId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "KikakushaId",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "ringiId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RingiId",
+          "required": true,
+          "typeClasses": []
+        },
+        "shouhinKakusha": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "ShouhinKakusha",
+          "required": false,
+          "typeClasses": []
+        },
+        "shouhinKakushaKakusha": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "ShouhinKakushaKakusha",
+          "required": false,
+          "typeClasses": []
+        },
+        "torishimariyakuKaiinKekka": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "TorishimariyakuKaiinKekka",
+          "required": false,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.approve-ringi-kikaku",
+      "status": "ACTIVE"
+    },
+    "import-kaikei-shouruishou-snapshot": {
+      "apiName": "import-kaikei-shouruishou-snapshot",
+      "description": "Import a trial balance snapshot (残高試算表 CSV) and initiate the financial statement lifecycle (作成 → 監査 → 取締役会承認 → 定時総会承認 → 公告).",
+      "displayName": "計算書類取込",
+      "operations": [
+        {
+          "objectTypeApiName": "KaikeiShouruishou",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "houjinId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "HoujinId",
+          "required": true,
+          "typeClasses": []
+        },
+        "kansaBasho": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "KansaBasho",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "sakuseiBasho": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "SakuseiBasho",
+          "required": true,
+          "typeClasses": []
+        },
+        "shouruishouId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ShouruishouId",
+          "required": true,
+          "typeClasses": []
+        },
+        "shouruishouShurui": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ShouruishouShurui",
+          "required": true,
+          "typeClasses": []
+        },
+        "shuukaiShouhinBasho": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ShuukaiShouhinBasho",
+          "required": false,
+          "typeClasses": []
+        },
+        "torishimariyakuKaiinShouhinBasho": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "TorishimariyakuKaiinShouhinBasho",
+          "required": false,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.import-kaikei-shouruishou-snapshot",
+      "status": "ACTIVE"
+    },
+    "record-torishimariyaku-kaiin-ketsugi": {
+      "apiName": "record-torishimariyaku-kaiin-ketsugi",
+      "description": "Record a board resolution with quorum calculation, notice period verification, and voting result under Companies Act Art. 309/318/341.",
+      "displayName": "取締役会決議記録",
+      "operations": [
+        {
+          "objectTypeApiName": "TorishimariyakuKaiinKetsugi",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "houjinId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "HoujinId",
+          "required": true,
+          "typeClasses": []
+        },
+        "ketsugiId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "KetsugiId",
+          "required": true,
+          "typeClasses": []
+        },
+        "ketsugiKikakusha": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "KetsugiKikakusha",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "shuukaiBasho": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ShuukaiBasho",
+          "required": true,
+          "typeClasses": []
+        },
+        "shuukaiSuu": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "ShuukaiSuu",
+          "required": false,
+          "typeClasses": []
+        },
+        "shuukaiTsushinBasho": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ShuukaiTsushinBasho",
+          "required": true,
+          "typeClasses": []
+        },
+        "shuukaiTsushinKikan": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "ShuukaiTsushinKikan",
+          "required": false,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.record-torishimariyaku-kaiin-ketsugi",
+      "status": "ACTIVE"
+    },
+    "register-houjin-houjin-shuuzoku": {
+      "apiName": "register-houjin-houjin-shuuzoku",
+      "description": "Register an administrative filing (e.g. head office transfer) and compute the statutory deadline from the e-Gov procedure pack.",
+      "displayName": "行政手続き登録",
+      "operations": [
+        {
+          "objectTypeApiName": "HoujinHoujinShuuzoku",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "houjinId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "HoujinId",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "shuuzokuBasho": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ShuuzokuBasho",
+          "required": true,
+          "typeClasses": []
+        },
+        "shuuzokuBashoBasho": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ShuuzokuBashoBasho",
+          "required": false,
+          "typeClasses": []
+        },
+        "shuuzokuBashoBashoBasho": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "ShuuzokuBashoBashoBasho",
+          "required": false,
+          "typeClasses": []
+        },
+        "shuuzokuBashoBashoBashoBasho": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ShuuzokuBashoBashoBashoBasho",
+          "required": false,
+          "typeClasses": []
+        },
+        "shuuzokuId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ShuuzokuId",
+          "required": true,
+          "typeClasses": []
+        },
+        "shuuzokuShurui": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ShuuzokuShurui",
+          "required": true,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.register-houjin-houjin-shuuzoku",
+      "status": "ACTIVE"
+    },
+    "update-kaisha-houjin-kakusha": {
+      "apiName": "update-kaisha-houjin-kakusha",
+      "description": "Update company basic information or officer roster, triggering recalculation of statutory deadlines (任期満了, 変更登記期限).",
+      "displayName": "法人基本情報更新",
+      "operations": [
+        {
+          "objectTypeApiName": "KaishaHoujin",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "honshoChijima": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "HonshoChijima",
+          "required": true,
+          "typeClasses": []
+        },
+        "houjinId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "HoujinId",
+          "required": true,
+          "typeClasses": []
+        },
+        "houjinShurui": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "HoujinShurui",
+          "required": true,
+          "typeClasses": []
+        },
+        "jishuKaiji": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "JishuKaiji",
+          "required": false,
+          "typeClasses": []
+        },
+        "jishuKaijiBashu": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "JishuKaijiBashu",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "shihonKin": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "ShihonKin",
+          "required": true,
+          "typeClasses": []
+        },
+        "teikanKakusha": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "TeikanKakusha",
+          "required": false,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.update-kaisha-houjin-kakusha",
+      "status": "ACTIVE"
+    }
+  },
+  "actionTypesFullMetadata": {},
+  "interfaceTypes": {
+    "gov.DomainGovernedArtifact": {
+      "allExtendsInterfaces": [],
+      "allLinks": {},
+      "allProperties": {
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
+          "dataType": {
+            "type": "boolean"
+          },
+          "displayName": "gov.egressPermitted",
+          "required": false,
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
+          "typeClasses": []
+        },
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
+          "dataType": {
+            "type": "string"
+          },
+          "displayName": "gov.executionMode",
+          "required": false,
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
+          "typeClasses": []
+        },
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
+          "dataType": {
+            "type": "string"
+          },
+          "displayName": "gov.governanceStatus",
+          "required": false,
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
+          "typeClasses": []
+        },
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
+          "dataType": {
+            "type": "string"
+          },
+          "displayName": "gov.validationDigest",
+          "required": false,
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
+          "typeClasses": []
+        }
+      },
+      "allPropertiesV2": {},
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
+      "displayName": "DomainGovernedArtifact",
+      "extendsInterfaces": [],
+      "implementedByObjectTypes": [],
+      "links": {},
+      "properties": {
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
+          "dataType": {
+            "type": "boolean"
+          },
+          "displayName": "gov.egressPermitted",
+          "required": false,
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
+          "typeClasses": []
+        },
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
+          "dataType": {
+            "type": "string"
+          },
+          "displayName": "gov.executionMode",
+          "required": false,
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
+          "typeClasses": []
+        },
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
+          "dataType": {
+            "type": "string"
+          },
+          "displayName": "gov.governanceStatus",
+          "required": false,
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
+          "typeClasses": []
+        },
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
+          "dataType": {
+            "type": "string"
+          },
+          "displayName": "gov.validationDigest",
+          "required": false,
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
+          "typeClasses": []
+        }
+      },
+      "propertiesV2": {},
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
+    }
+  },
+  "objectTypes": {
+    "HoujinHoujinShuuzoku": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {
+        "gov.DomainGovernedArtifact": {
+          "actionTypes": {},
+          "links": {},
+          "properties": {},
+          "propertiesV2": {}
+        }
+      },
+      "linkTypes": [
+        {
+          "apiName": "houjin",
+          "cardinality": "ONE",
+          "displayName": "houjin",
+          "foreignKeyPropertyApiName": "houjinId",
+          "linkTypeRid": "ri.KaishaHoujin.houjin-has-houjin-houjin-shuuzoku.HoujinHoujinShuuzoku",
+          "objectTypeApiName": "KaishaHoujin",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "HoujinHoujinShuuzoku",
+        "datasources": [],
+        "description": "Administrative filing record (e.g. head office transfer registration) linked to e-Gov procedure packs, tracking deadlines under Companies Act Art. 915 and filing status.",
+        "displayName": "行政手続き記録",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "shuuzokuId",
+        "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.HoujinHoujinShuuzoku.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.HoujinHoujinShuuzoku.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "egressPermitted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "EgressPermitted",
+            "rid": "ri.HoujinHoujinShuuzoku.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "executionMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ExecutionMode",
+            "rid": "ri.HoujinHoujinShuuzoku.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "governanceStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GovernanceStatus",
+            "rid": "ri.HoujinHoujinShuuzoku.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "houjinId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "HoujinId",
+            "rid": "ri.HoujinHoujinShuuzoku.houjinId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.HoujinHoujinShuuzoku.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.HoujinHoujinShuuzoku.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "shuuzokuBasho": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ShuuzokuBasho",
+            "rid": "ri.HoujinHoujinShuuzoku.shuuzokuBasho",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "shuuzokuBashoBasho": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ShuuzokuBashoBasho",
+            "rid": "ri.HoujinHoujinShuuzoku.shuuzokuBashoBasho",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "shuuzokuBashoBashoBasho": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "ShuuzokuBashoBashoBasho",
+            "rid": "ri.HoujinHoujinShuuzoku.shuuzokuBashoBashoBasho",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "shuuzokuBashoBashoBashoBasho": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ShuuzokuBashoBashoBashoBasho",
+            "rid": "ri.HoujinHoujinShuuzoku.shuuzokuBashoBashoBashoBasho",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "shuuzokuId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ShuuzokuId",
+            "rid": "ri.HoujinHoujinShuuzoku.shuuzokuId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "shuuzokuShurui": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ShuuzokuShurui",
+            "rid": "ri.HoujinHoujinShuuzoku.shuuzokuShurui",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "updatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "UpdatedAt",
+            "rid": "ri.HoujinHoujinShuuzoku.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "validationDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ValidationDigest",
+            "rid": "ri.HoujinHoujinShuuzoku.validationDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.HoujinHoujinShuuzoku",
+        "status": "ACTIVE",
+        "titleProperty": "shuuzokuId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "HoujinZeishouKakusha": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {
+        "gov.DomainGovernedArtifact": {
+          "actionTypes": {},
+          "links": {},
+          "properties": {},
+          "propertiesV2": {}
+        }
+      },
+      "linkTypes": [
+        {
+          "apiName": "houjin",
+          "cardinality": "ONE",
+          "displayName": "houjin",
+          "foreignKeyPropertyApiName": "houjinId",
+          "linkTypeRid": "ri.KaishaHoujin.houjin-has-houjin-zeishou-kakusha.HoujinZeishouKakusha",
+          "objectTypeApiName": "KaishaHoujin",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "HoujinZeishouKakusha",
+        "datasources": [],
+        "description": "Corporate income tax filing record tracking the statutory deadline under National Tax Act Art. 74 and filing status.",
+        "displayName": "法人税申告",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "zeishouId",
+        "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.HoujinZeishouKakusha.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.HoujinZeishouKakusha.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "egressPermitted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "EgressPermitted",
+            "rid": "ri.HoujinZeishouKakusha.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "executionMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ExecutionMode",
+            "rid": "ri.HoujinZeishouKakusha.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "governanceStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GovernanceStatus",
+            "rid": "ri.HoujinZeishouKakusha.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "houjinId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "HoujinId",
+            "rid": "ri.HoujinZeishouKakusha.houjinId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "jishuKaijiBasho": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "JishuKaijiBasho",
+            "rid": "ri.HoujinZeishouKakusha.jishuKaijiBasho",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.HoujinZeishouKakusha.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.HoujinZeishouKakusha.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "shinkokuBasho": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ShinkokuBasho",
+            "rid": "ri.HoujinZeishouKakusha.shinkokuBasho",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "shinkokuBashoBasho": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "ShinkokuBashoBasho",
+            "rid": "ri.HoujinZeishouKakusha.shinkokuBashoBasho",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "shinkokuBashoBashoBasho": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "ShinkokuBashoBashoBasho",
+            "rid": "ri.HoujinZeishouKakusha.shinkokuBashoBashoBasho",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "shinkokuKikanBasho": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ShinkokuKikanBasho",
+            "rid": "ri.HoujinZeishouKakusha.shinkokuKikanBasho",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "updatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "UpdatedAt",
+            "rid": "ri.HoujinZeishouKakusha.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "validationDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ValidationDigest",
+            "rid": "ri.HoujinZeishouKakusha.validationDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "zeishouId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ZeishouId",
+            "rid": "ri.HoujinZeishouKakusha.zeishouId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.HoujinZeishouKakusha",
+        "status": "ACTIVE",
+        "titleProperty": "zeishouId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "KaikeiShouruishou": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {
+        "gov.DomainGovernedArtifact": {
+          "actionTypes": {},
+          "links": {},
+          "properties": {},
+          "propertiesV2": {}
+        }
+      },
+      "linkTypes": [
+        {
+          "apiName": "houjin",
+          "cardinality": "ONE",
+          "displayName": "houjin",
+          "foreignKeyPropertyApiName": "houjinId",
+          "linkTypeRid": "ri.KaishaHoujin.houjin-has-kaikei-shouruishou.KaikeiShouruishou",
+          "objectTypeApiName": "KaishaHoujin",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "KaikeiShouruishou",
+        "datasources": [],
+        "description": "Financial statements (balance sheet, P&L, etc.) lifecycle record tracking creation, audit, board approval, and shareholder meeting approval under Companies Act Art. 435/436/438/440",
+        "displayName": "計算書類",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "shouruishouId",
+        "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KaikeiShouruishou.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.KaikeiShouruishou.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "egressPermitted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "EgressPermitted",
+            "rid": "ri.KaikeiShouruishou.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "executionMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ExecutionMode",
+            "rid": "ri.KaikeiShouruishou.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "governanceStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GovernanceStatus",
+            "rid": "ri.KaikeiShouruishou.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "houjinId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "HoujinId",
+            "rid": "ri.KaikeiShouruishou.houjinId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "kansaBasho": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "KansaBasho",
+            "rid": "ri.KaikeiShouruishou.kansaBasho",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KaikeiShouruishou.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KaikeiShouruishou.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sakuseiBasho": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "SakuseiBasho",
+            "rid": "ri.KaikeiShouruishou.sakuseiBasho",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "shouruishouId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ShouruishouId",
+            "rid": "ri.KaikeiShouruishou.shouruishouId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "shouruishouShurui": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ShouruishouShurui",
+            "rid": "ri.KaikeiShouruishou.shouruishouShurui",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "shuukaiShouhinBasho": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ShuukaiShouhinBasho",
+            "rid": "ri.KaikeiShouruishou.shuukaiShouhinBasho",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "torishimariyakuKaiinShouhinBasho": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "TorishimariyakuKaiinShouhinBasho",
+            "rid": "ri.KaikeiShouruishou.torishimariyakuKaiinShouhinBasho",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "updatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "UpdatedAt",
+            "rid": "ri.KaikeiShouruishou.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "validationDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ValidationDigest",
+            "rid": "ri.KaikeiShouruishou.validationDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.KaikeiShouruishou",
+        "status": "ACTIVE",
+        "titleProperty": "shouruishouId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "KaishaHoujin": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {
+        "gov.DomainGovernedArtifact": {
+          "actionTypes": {},
+          "links": {},
+          "properties": {},
+          "propertiesV2": {}
+        }
+      },
+      "linkTypes": [
+        {
+          "apiName": "ringiKikakuList",
+          "cardinality": "MANY",
+          "displayName": "ringiKikakuList",
+          "linkTypeRid": "ri.KaishaHoujin.houjin-has-ringi-kikaku.RingiKikaku",
+          "objectTypeApiName": "RingiKikaku",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "ketsugiList",
+          "cardinality": "MANY",
+          "displayName": "ketsugiList",
+          "linkTypeRid": "ri.KaishaHoujin.houjin-has-torishimariyaku-kaiin-ketsugi.TorishimariyakuKaiinKetsugi",
+          "objectTypeApiName": "TorishimariyakuKaiinKetsugi",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "zeishouList",
+          "cardinality": "MANY",
+          "displayName": "zeishouList",
+          "linkTypeRid": "ri.KaishaHoujin.houjin-has-houjin-zeishou-kakusha.HoujinZeishouKakusha",
+          "objectTypeApiName": "HoujinZeishouKakusha",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "shouruishouList",
+          "cardinality": "MANY",
+          "displayName": "shouruishouList",
+          "linkTypeRid": "ri.KaishaHoujin.houjin-has-kaikei-shouruishou.KaikeiShouruishou",
+          "objectTypeApiName": "KaikeiShouruishou",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "shuuzokuList",
+          "cardinality": "MANY",
+          "displayName": "shuuzokuList",
+          "linkTypeRid": "ri.KaishaHoujin.houjin-has-houjin-houjin-shuuzoku.HoujinHoujinShuuzoku",
+          "objectTypeApiName": "HoujinHoujinShuuzoku",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.kaisha-houjin-kaisha-kaigyou-to-repository-anchor.KaishaHoujin",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.kaisha-houjin-kaisha-kaigyou-to-canonical-parent.KaishaHoujin",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "KaishaHoujin",
+        "datasources": [],
+        "description": "Core corporate entity record holding company type, articles-of-incorporation constraints, and registered officer roster used as the root of all governance objects.",
+        "displayName": "法人基本情報",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "houjinId",
+        "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KaishaHoujin.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.KaishaHoujin.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "egressPermitted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "EgressPermitted",
+            "rid": "ri.KaishaHoujin.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "executionMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ExecutionMode",
+            "rid": "ri.KaishaHoujin.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "governanceStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GovernanceStatus",
+            "rid": "ri.KaishaHoujin.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "honshoChijima": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "HonshoChijima",
+            "rid": "ri.KaishaHoujin.honshoChijima",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "houjinId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "HoujinId",
+            "rid": "ri.KaishaHoujin.houjinId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "houjinShurui": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "HoujinShurui",
+            "rid": "ri.KaishaHoujin.houjinShurui",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "jishuKaiji": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "JishuKaiji",
+            "rid": "ri.KaishaHoujin.jishuKaiji",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "jishuKaijiBashu": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "JishuKaijiBashu",
+            "rid": "ri.KaishaHoujin.jishuKaijiBashu",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KaishaHoujin.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KaishaHoujin.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "shihonKin": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "ShihonKin",
+            "rid": "ri.KaishaHoujin.shihonKin",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "teikanKakusha": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "TeikanKakusha",
+            "rid": "ri.KaishaHoujin.teikanKakusha",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "updatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "UpdatedAt",
+            "rid": "ri.KaishaHoujin.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "validationDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ValidationDigest",
+            "rid": "ri.KaishaHoujin.validationDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.KaishaHoujin",
+        "status": "ACTIVE",
+        "titleProperty": "houjinId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "RingiKikaku": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {
+        "gov.DomainGovernedArtifact": {
+          "actionTypes": {},
+          "links": {},
+          "properties": {},
+          "propertiesV2": {}
+        }
+      },
+      "linkTypes": [
+        {
+          "apiName": "houjin",
+          "cardinality": "ONE",
+          "displayName": "houjin",
+          "foreignKeyPropertyApiName": "houjinId",
+          "linkTypeRid": "ri.KaishaHoujin.houjin-has-ringi-kikaku.RingiKikaku",
+          "objectTypeApiName": "KaishaHoujin",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "RingiKikaku",
+        "datasources": [],
+        "description": "Internal ringi (稟議) proposal record tracking the proposer, subject matter, and whether board resolution is required under Companies Act Art. 349/362.",
+        "displayName": "稟議起案",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "ringiId",
+        "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.RingiKikaku.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.RingiKikaku.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "egressPermitted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "EgressPermitted",
+            "rid": "ri.RingiKikaku.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "executionMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ExecutionMode",
+            "rid": "ri.RingiKikaku.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "governanceStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GovernanceStatus",
+            "rid": "ri.RingiKikaku.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "houjinId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "HoujinId",
+            "rid": "ri.RingiKikaku.houjinId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "kenmeiShurui": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "KenmeiShurui",
+            "rid": "ri.RingiKikaku.kenmeiShurui",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "kikakushaId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "KikakushaId",
+            "rid": "ri.RingiKikaku.kikakushaId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.RingiKikaku.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.RingiKikaku.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ringiId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RingiId",
+            "rid": "ri.RingiKikaku.ringiId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "shouhinKakusha": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "ShouhinKakusha",
+            "rid": "ri.RingiKikaku.shouhinKakusha",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "shouhinKakushaKakusha": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "ShouhinKakushaKakusha",
+            "rid": "ri.RingiKikaku.shouhinKakushaKakusha",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "torishimariyakuKaiinKekka": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "TorishimariyakuKaiinKekka",
+            "rid": "ri.RingiKikaku.torishimariyakuKaiinKekka",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "updatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "UpdatedAt",
+            "rid": "ri.RingiKikaku.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "validationDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ValidationDigest",
+            "rid": "ri.RingiKikaku.validationDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.RingiKikaku",
+        "status": "ACTIVE",
+        "titleProperty": "ringiId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "TorishimariyakuKaiinKetsugi": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {
+        "gov.DomainGovernedArtifact": {
+          "actionTypes": {},
+          "links": {},
+          "properties": {},
+          "propertiesV2": {}
+        }
+      },
+      "linkTypes": [
+        {
+          "apiName": "houjin",
+          "cardinality": "ONE",
+          "displayName": "houjin",
+          "foreignKeyPropertyApiName": "houjinId",
+          "linkTypeRid": "ri.KaishaHoujin.houjin-has-torishimariyaku-kaiin-ketsugi.TorishimariyakuKaiinKetsugi",
+          "objectTypeApiName": "KaishaHoujin",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "TorishimariyakuKaiinKetsugi",
+        "datasources": [],
+        "description": "Board of directors resolution record capturing quorum calculation, voting result, and legal basis under Companies Act Art. 309/318/341.",
+        "displayName": "取締役会決議",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "ketsugiId",
+        "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.TorishimariyakuKaiinKetsugi.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "createdAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CreatedAt",
+            "rid": "ri.TorishimariyakuKaiinKetsugi.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "egressPermitted": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "EgressPermitted",
+            "rid": "ri.TorishimariyakuKaiinKetsugi.egressPermitted",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "executionMode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ExecutionMode",
+            "rid": "ri.TorishimariyakuKaiinKetsugi.executionMode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "governanceStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "GovernanceStatus",
+            "rid": "ri.TorishimariyakuKaiinKetsugi.governanceStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "houjinId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "HoujinId",
+            "rid": "ri.TorishimariyakuKaiinKetsugi.houjinId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ketsugiId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "KetsugiId",
+            "rid": "ri.TorishimariyakuKaiinKetsugi.ketsugiId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ketsugiKikakusha": {
+            "dataType": {
+              "type": "boolean"
+            },
+            "displayName": "KetsugiKikakusha",
+            "rid": "ri.TorishimariyakuKaiinKetsugi.ketsugiKikakusha",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.TorishimariyakuKaiinKetsugi.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.TorishimariyakuKaiinKetsugi.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "shuukaiBasho": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ShuukaiBasho",
+            "rid": "ri.TorishimariyakuKaiinKetsugi.shuukaiBasho",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "shuukaiSuu": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "ShuukaiSuu",
+            "rid": "ri.TorishimariyakuKaiinKetsugi.shuukaiSuu",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "shuukaiTsushinBasho": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ShuukaiTsushinBasho",
+            "rid": "ri.TorishimariyakuKaiinKetsugi.shuukaiTsushinBasho",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "shuukaiTsushinKikan": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "ShuukaiTsushinKikan",
+            "rid": "ri.TorishimariyakuKaiinKetsugi.shuukaiTsushinKikan",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "updatedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "UpdatedAt",
+            "rid": "ri.TorishimariyakuKaiinKetsugi.updatedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "validationDigest": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ValidationDigest",
+            "rid": "ri.TorishimariyakuKaiinKetsugi.validationDigest",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.TorishimariyakuKaiinKetsugi",
+        "status": "ACTIVE",
+        "titleProperty": "ketsugiId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "kaishaHoujinKaishaKaigyouGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "kaishaHoujinKaishaKaigyouGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.kaisha-houjin-kaisha-kaigyou-to-repository-anchor.KaishaHoujin",
+          "objectTypeApiName": "KaishaHoujin",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "kaishaHoujinKaishaKaigyouDomainItems",
+          "cardinality": "MANY",
+          "displayName": "kaishaHoujinKaishaKaigyouDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.kaisha-houjin-kaisha-kaigyou-to-canonical-parent.KaishaHoujin",
+          "objectTypeApiName": "KaishaHoujin",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
+    }
+  },
+  "ontology": {
+    "apiName": "cloudItonamiAppItonamiKaisha",
+    "description": "On-device ontology for Japanese corporate governance (Companies Act) covering ringi approvals, board resolutions, statutory deadlines, ledger snapshots, and administrative filings for a single company",
+    "displayName": "Kaisha Houjin Kaigyou Ontology",
+    "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-kaisha-v1"
+  },
+  "queryTypes": {},
+  "sharedPropertyTypes": {
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
+      "dataType": {
+        "type": "boolean"
+      },
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
+      "typeClasses": []
+    },
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
+      "dataType": {
+        "type": "string"
+      },
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
+      "typeClasses": []
+    },
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
+      "dataType": {
+        "type": "string"
+      },
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
+      "typeClasses": []
+    },
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
+      "dataType": {
+        "type": "string"
+      },
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
+      "typeClasses": []
+    }
+  },
+  "valueTypes": {}
+}
