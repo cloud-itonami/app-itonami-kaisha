@@ -36,3 +36,10 @@ export const aesOpen = async (key: CryptoKey, nonce: Uint8Array, aad: Uint8Array
 export async function sha256Hex(bytes: Uint8Array): Promise<string> {
   return [...new Uint8Array(await subtle().digest("SHA-256", bytes as BufferSource))].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
+
+/** The same HKDF as deriveAesKey, as 32 raw bytes: the key the Yataverse snapshot/v2 per-page AEAD takes. */
+export async function deriveRawKey(storeKey: Uint8Array, info: string): Promise<Uint8Array> {
+  if (storeKey.length !== 32) throw new Error("KEY_INVALID");
+  const base = await subtle().importKey("raw", storeKey as BufferSource, "HKDF", false, ["deriveBits"]);
+  return new Uint8Array(await subtle().deriveBits({ name: "HKDF", hash: "SHA-256", salt: new Uint8Array(32), info: utf8(info) }, base, 256));
+}

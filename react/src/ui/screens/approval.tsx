@@ -54,7 +54,8 @@ export function ApprovalDialog() {
     (opener?.closest("details") as HTMLDetailsElement | null)?.setAttribute("open", "");
     opener?.focus();
   };
-  const reason = error ? (k.has(`error/${error.code}`) ? t(`error/${error.code}`) : t("error/generic", { code: error.code }))
+  const reason = error?.code === "storage-save-failed" ? `${k.l("store/save-failed")} ${error.store ? k.l(`store/${error.store}`) : ""}`.trim()
+    : error ? (k.has(`error/${error.code}`) ? t(`error/${error.code}`) : t("error/generic", { code: error.code }))
     : !preview["allowed?"] && preview.reason ? t(`approval/reason-${preview.reason}`) : null;
   return (
     <CardDialog

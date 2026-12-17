@@ -28,6 +28,8 @@ await build({
         args.resolveDir === here ? undefined : b.resolve(args.path, { resolveDir: here, kind: args.kind }));
     },
   }],
+  // the canonical Kotoba client runtime that itonami-lib vendors (not an export of the package, so aliased by path)
+  alias: { "kotoba-client-runtime": resolve(here, "node_modules/@itonami/series-app/vendor/kotoba-client-runtime.js") },
   loader: { ".css": "empty" },
   logLevel: "info",
 });

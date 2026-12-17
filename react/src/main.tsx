@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import type { Broker } from "@itonami/series-app/osdk-host";
+import * as kotobaRuntime from "kotoba-client-runtime";
+import { createKaishaBroker, type BrokerRuntime } from "./broker.ts";
 import { boot, openOffline, type BootResult } from "./boot.ts";
 import { createDevice, type KaishaDevice } from "./osdk/device.ts";
 import { IndexedDbKeyCustody } from "./storage/custody.ts";
@@ -10,16 +11,6 @@ import { local } from "./ui/messages.ts";
 import { Shell } from "./ui/shell.tsx";
 import { Banner, Btn } from "./ui/kit.tsx";
 import type { Lang } from "./rules.ts";
-
-/**
- * The Kotoba client-runtime broker handle. The runtime has not published its name in this repository;
- * `globalThis.kotobaClientRuntime.broker` is the assumed one (unverified, see docs/react-ontology-sql.md).
- * Nothing is created here: no handle means no upload. The app never calls fetch to yataverse.com itself.
- */
-export function resolveBroker(g: typeof globalThis = globalThis): Broker | null {
-  const b = (g as { kotobaClientRuntime?: { broker?: Broker } }).kotobaClientRuntime?.broker;
-  return b && typeof b.invoke === "function" ? b : null;
-}
 
 function Locked({ code, offlineAllowed, onOffline }: { code: string; offlineAllowed: boolean; onOffline(): void }) {
   const lang: Lang = navigator.language?.startsWith("en") ? "en" : "ja";
@@ -40,7 +31,8 @@ async function start() {
   const lang: Lang = navigator.language?.startsWith("en") ? "en" : "ja";
   document.documentElement.lang = lang;
   const offlineFlag = new URLSearchParams(location.search).get("offline") === "1";
-  const broker = resolveBroker();
+  // The broker is built from the app's own descriptor and the canonical runtime; there is no global handle.
+  const broker = createKaishaBroker(kotobaRuntime as unknown as BrokerRuntime);
   let result: BootResult = await boot({ storage: localStorage, custody: new IndexedDbKeyCustody(), broker, offlineFlag });
 
   const render = (r: BootResult, device: KaishaDevice | null) => {

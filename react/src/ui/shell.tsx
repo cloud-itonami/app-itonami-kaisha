@@ -40,7 +40,7 @@ function ErrorBanner() {
   const { problemText } = useHelpers();
   if (!k.error || k.approval) return null;
   const { code, problems } = k.error;
-  if (code === "storage-save-failed") return <Banner tone="error" title={k.l("store/save-failed")} />;
+  if (code === "storage-save-failed") return <Banner tone="error" title={k.l("store/save-failed")}>{k.error.store ? k.l(`store/${k.error.store}`) : undefined}</Banner>;
   if (code === "KAISHA_STORE_CONFLICT") return <Banner tone="error" title={k.l("store/KAISHA_STORE_CONFLICT")} />;
   const body = problems?.length ? problems.map(problemText).join(" ") : k.has(`error-body/${code}`) ? k.t(`error-body/${code}`) : undefined;
   return <Banner tone="error" title={k.has(`error/${code}`) ? k.t(`error/${code}`) : k.t("error/generic", { code })}>{body}</Banner>;

@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { after, before, test } from "node:test";
@@ -7,9 +8,11 @@ import { chromium } from "playwright-core";
 const dist = new URL("../dist/", import.meta.url);
 const origin = "http://localhost";
 
-const SLOT = "itonami.kaisha.sealed.v1.fixture-kk";
+const SLOT = "itonami.kaisha.sqlptr.v1.fixture-kk"; // the pack pointer {v, rev, packId}: no state in it
+const CACHE = "itonami.kaisha.sqlpack.v1.fixture-kk"; // the ciphertext copy of the pack
 const LEGACY = "itonami.kaisha.state.v2";
 const slotOf = (page) => page.evaluate((k) => localStorage.getItem(k), SLOT);
+const cacheOf = (page) => page.evaluate((k) => localStorage.getItem(k), CACHE);
 const legacyOf = (page) => page.evaluate((k) => localStorage.getItem(k), LEGACY);
 
 let browser;
@@ -23,7 +26,27 @@ before(async () => {
 });
 after(async () => { await browser?.close(); });
 
-async function openApp(t, { locale = "ja-JP", viewport = { width: 390, height: 844 }, path = "/", initScript, ready = true } = {}) {
+/** yataverse.com's Drive pack route (worker/src/drive-packs.mts), served locally: PUT checks the id, GET returns the bytes. */
+function newPackServer() { return { packs: new Map(), requests: [], mode: "ok" }; }
+
+/** Approves or denies each broker consent dialog the way a person would: one trusted click per displayed operation,
+ * after the runtime's arming delay. The dialog text is kept so tests can see what each approval covered. */
+function answerConsents(page, state) {
+  (async () => {
+    while (!page.isClosed()) {
+      try {
+        const dialog = page.locator("dialog.kotoba-client-consent[open]");
+        await dialog.waitFor({ state: "visible", timeout: 400 });
+        state.consents.push((await dialog.locator("pre").innerText()).replace(/\s+/g, " "));
+        await page.waitForTimeout(800);
+        await dialog.getByRole("button", { name: state.consent === "deny" ? "Deny" : "Allow once" }).click();
+        await dialog.waitFor({ state: "hidden" });
+      } catch { /* no dialog yet, or the page is gone */ }
+    }
+  })();
+}
+
+async function openApp(t, { locale = "ja-JP", viewport = { width: 390, height: 844 }, path = "/", initScript, ready = true, consent = "allow", server = newPackServer() } = {}) {
   const page = await browser.newPage({ locale, viewport });
   t.after(() => page.close());
 
@@ -40,8 +63,25 @@ async function openApp(t, { locale = "ja-JP", viewport = { width: 390, height: 8
     });
   });
 
+  const consentState = { consent, consents: [] };
+  answerConsents(page, consentState);
+  const cors = { "access-control-allow-origin": origin, "access-control-allow-methods": "PUT, GET", "access-control-allow-headers": "content-type" };
   await page.route("**/*", async (route) => {
     const url = new URL(route.request().url());
+    if (url.origin === "https://yataverse.com" && url.pathname.startsWith("/awai-drive/v1/packs/")) {
+      const req = route.request();
+      const id = url.pathname.split("/").pop();
+      if (req.method() === "OPTIONS") return route.fulfill({ status: 204, headers: cors });
+      const body = req.postDataBuffer();
+      server.requests.push({ method: req.method(), id, bytes: body, contentType: req.headers()["content-type"] ?? null });
+      if (server.mode === "down") return route.fulfill({ status: 503, headers: cors, body: "{}" });
+      if (req.method() === "PUT") {
+        if (createHash("sha256").update(body).digest("hex") !== id) return route.fulfill({ status: 400, headers: cors, body: "{}" });
+        server.packs.set(id, body);
+        return route.fulfill({ status: 200, headers: { ...cors, "content-type": "application/json" }, body: JSON.stringify({ sha256: id, bytes: body.length }) });
+      }
+      return server.packs.has(id) ? route.fulfill({ status: 200, headers: cors, body: server.packs.get(id) }) : route.fulfill({ status: 404, headers: cors, body: "{}" });
+    }
     if (url.origin !== origin) {
       outsideRequests.push(url.href);
       return route.abort();
@@ -67,7 +107,7 @@ async function openApp(t, { locale = "ja-JP", viewport = { width: 390, height: 8
     return cspViolations;
   }
 
-  return { page, outsideRequests, pageErrors, collectCspViolations };
+  return { page, outsideRequests, pageErrors, collectCspViolations, server, consents: consentState.consents, consentState };
 }
 
 test("React UI renders seeded company deadlines and officers offline at phone width", async (t) => {
@@ -108,7 +148,7 @@ test("React UI renders seeded company deadlines and officers offline at phone wi
 });
 
 test("representative authority approval dialog enforces evidence, supports cancel/Escape, and persists on confirm", async (t) => {
-  const { page, outsideRequests, pageErrors, collectCspViolations } = await openApp(t);
+  const { page, outsideRequests, pageErrors, collectCspViolations, server, consents } = await openApp(t);
 
   assert.equal(await slotOf(page), null);
   assert.equal(await legacyOf(page), null);
@@ -165,10 +205,26 @@ test("representative authority approval dialog enforces evidence, supports cance
   assert.equal(await page.locator("#home-verify-yamada").count(), 0);
   assert.match(await page.locator("main.content").innerText(), /代表権を \d{4}-\d{2}-\d{2} に確認/);
 
-  const saved = await slotOf(page);
-  assert.ok(saved, "a sealed record was written");
-  assert.equal(JSON.parse(saved).profile, "itonami.kaisha.sealed-state.v1");
-  for (const plain of ["法務局取得", "架空商事", "yamada", "authority-evidence"]) assert.ok(!saved.includes(plain), `plaintext ${plain} in the stored record`);
+  const saved = JSON.parse(await slotOf(page));
+  assert.deepEqual(Object.keys(saved).sort(), ["packId", "rev", "v"], "the device keeps only a pointer");
+  assert.equal(saved.rev, 1);
+  const wire = [...server.requests].filter((r) => r.bytes).map((r) => r.bytes.toString("latin1")).join("") + (await cacheOf(page)) + [...server.packs.values()].map((b) => b.toString("latin1")).join("");
+  assert.ok(wire.length > 0);
+  for (const plain of ["法務局取得", "架空商事", "yamada", "authority-evidence", ":company/name"]) assert.ok(!wire.includes(plain), `plaintext ${plain} on the wire or at rest`);
+  assert.deepEqual(server.requests.map((r) => r.method), ["PUT", "GET"], "upload, then the independent read-back");
+  assert.equal(server.requests[0].contentType, "application/vnd.ipld.car");
+  assert.equal(consents.length, 2, "one approval per operation");
+  assert.match(consents[0], /PUT.*\/awai-drive\/v1\/packs\//);
+  assert.match(consents[1], /GET.*\/awai-drive\/v1\/packs\//);
+  // a new device session (the ciphertext copy gone) reads the state back through the encrypted pack: one approved download
+  const before = consents.length;
+  await page.evaluate((k) => localStorage.removeItem(k), CACHE);
+  await page.reload();
+  await page.locator(".app-bar h1").waitFor({ state: "visible" });
+  assert.equal(await page.locator("#home-verify-yamada").count(), 0, "the confirmed state came back from the pack");
+  assert.equal(consents.length, before + 1);
+  assert.match(consents.at(-1), /GET/);
+  assert.ok(await cacheOf(page), "the verified ciphertext is kept again");
   assert.equal(await legacyOf(page), null, "no plaintext state is written");
 
   assert.deepEqual(await collectCspViolations(), []);
@@ -342,22 +398,59 @@ test("denied key store with the explicit ?offline=1 flag: offline-only banner, n
   assert.deepEqual(await page.evaluate(() => Object.keys(localStorage)), [], "but nothing is written anywhere");
 });
 
-test("a tampered sealed record is refused and left untouched", async (t) => {
-  const { page } = await openApp(t);
-  await page.locator("#home-verify-yamada").click();
-  await page.locator('textarea[name="evidence"]').fill("証跡");
-  await page.locator("[data-approval-confirm]").click();
-  await page.locator(".dialog").waitFor({ state: "hidden" });
-  const flipped = await page.evaluate((k) => {
-    const env = JSON.parse(localStorage.getItem(k));
-    const raw = atob(env.ct); env.ct = btoa(String.fromCharCode(...[...raw].map((c, i) => (i === 3 ? String.fromCharCode(c.charCodeAt(0) ^ 1) : c).charCodeAt(0))));
-    localStorage.setItem(k, JSON.stringify(env));
-    return localStorage.getItem(k);
-  }, SLOT);
+test("a tampered or replayed pack is refused and the pointer is left untouched", async (t) => {
+  const { page, server } = await openApp(t);
+  const confirm = async (text) => {
+    await page.locator("#home-verify-yamada").click();
+    await page.locator('textarea[name="evidence"]').fill(text);
+    await page.locator("[data-approval-confirm]").click();
+    await page.locator(".dialog").waitFor({ state: "hidden" });
+  };
+  await confirm("証跡");
+  await page.waitForFunction((k) => localStorage.getItem(k) !== null, SLOT);
+  const ptr = JSON.parse(await slotOf(page));
+  // the server hands back altered bytes under the same id: the digest check refuses them
+  const good = server.packs.get(ptr.packId);
+  const flipped = Buffer.from(good); flipped[Math.floor(flipped.length * 0.6)] ^= 1;
+  server.packs.set(ptr.packId, flipped);
+  await page.evaluate((k) => localStorage.removeItem(k), CACHE);
+  await page.reload();
+  await page.locator(".banner--error").waitFor();
+  assert.equal(await page.locator("nav.tabs").count(), 0, "no data screen is shown");
+  assert.equal(await slotOf(page), JSON.stringify(ptr), "the pointer is not overwritten");
+  // the altered pack is also re-pointed at by its new id: the per-page AEAD refuses it
+  const newId = createHash("sha256").update(flipped).digest("hex");
+  server.packs.set(newId, flipped);
+  await page.evaluate(([k, v]) => localStorage.setItem(k, v), [SLOT, JSON.stringify({ ...ptr, packId: newId })]);
   await page.reload();
   await page.locator(".banner--error").waitFor();
   assert.match(await page.locator("main").innerText(), /改ざん|開けません/);
-  assert.equal(await slotOf(page), flipped, "the tampered record is not overwritten");
+  // a pointer replayed from before the device's last revision is refused as a rollback
+  await page.evaluate(([k, v]) => localStorage.setItem(k, v), [SLOT, JSON.stringify({ ...ptr, rev: 1 })]);
+  server.packs.set(ptr.packId, good);
+  await page.evaluate((k) => localStorage.setItem("itonami.kaisha.anchor.v1.fixture-kk", "2"), SLOT);
+  await page.reload();
+  await page.locator(".banner--error").waitFor();
+  assert.match(await page.locator("main").innerText(), /古い記録/);
+});
+
+test("the remote is down or consent is denied: the save fails closed, nothing changes, nothing is stored locally", async (t) => {
+  for (const mode of ["down", "deny"]) {
+    const server = newPackServer();
+    server.mode = mode === "down" ? "down" : "ok";
+    const { page } = await openApp(t, { server, consent: mode === "deny" ? "deny" : "allow" });
+    await page.locator("#home-verify-yamada").click();
+    await page.locator('textarea[name="evidence"]').fill("証跡");
+    await page.locator("[data-approval-confirm]").click();
+    const reason = page.locator("[data-approval-reason]");
+    await page.waitForFunction(() => /書けませんでした/.test(document.querySelector("[data-approval-reason]")?.textContent ?? ""), null, { timeout: 20000 });
+    assert.match(await reason.innerText(), mode === "deny" ? /許可されませんでした/ : /答えませんでした/);
+    assert.equal(await page.locator("#home-verify-yamada").count(), 1, `${mode}: the state did not change`);
+    assert.equal(await slotOf(page), null, `${mode}: no pointer`);
+    assert.equal(await cacheOf(page), null, `${mode}: no local copy, no plaintext fallback`);
+    assert.equal(await legacyOf(page), null);
+    if (mode === "deny") assert.equal(server.requests.length, 0, "a denied operation sends nothing");
+  }
 });
 
 test("a plaintext record from the legacy UI is migrated into the encrypted store on request", async (t) => {
@@ -377,37 +470,30 @@ test("a plaintext record from the legacy UI is migrated into the encrypted store
   assert.ok(!(await slotOf(page)).includes("旧版で確認"));
 });
 
-function fakeBroker() {
-  window.__consents = [];
-  const packs = new Map();
-  window.kotobaClientRuntime = { broker: { async invoke(selector, { input, init }) {
-    window.__consents.push(`${selector.capability}/${selector.service}/${selector.operation}`);
-    const id = new URL(input).pathname.split("/").pop();
-    if (init.method === "PUT") { packs.set(id, init.body); window.__wire = [...(window.__wire ?? []), Array.from(init.body)]; return new Response(JSON.stringify({ sha256: id, bytes: init.body.length })); }
-    return packs.has(id) ? new Response(packs.get(id)) : new Response("{}", { status: 404 });
-  } } };
-}
-
 test("settings: the encrypted pin goes only through the broker, per operation, ciphertext only", async (t) => {
-  const { page, outsideRequests } = await openApp(t, { initScript: fakeBroker });
+  const { page, outsideRequests, server, consents } = await openApp(t);
   await page.locator('button[aria-label="設定を開く"]').click();
   assert.match(await page.locator("main.content").innerText(), /Ontology SQL は読み取り専用/);
   assert.match(await page.locator("[data-osdk-records]").innerText(), /法令の判定は専門家レビュー前です/);
+  assert.equal(await page.locator("#pin-send").isDisabled(), false, "the app built its broker from its descriptor");
   await page.locator("#pin-send").click();
-  await page.waitForFunction(() => window.__consents?.length >= 2);
-  assert.deepEqual(await page.evaluate(() => window.__consents), ["yataverse.store/awai.fs/upload", "yataverse.store/awai.fs/download"]);
-  const sent = await page.evaluate(() => (window.__wire ?? []).flat().map((b) => String.fromCharCode(b)).join(""));
+  await page.waitForFunction(() => document.body.innerText.includes("送りました"), null, { timeout: 20000 });
+  assert.equal(consents.length, 2);
+  assert.match(consents[0], /PUT/);
+  assert.match(consents[1], /GET/);
+  const sent = server.requests.filter((r) => r.bytes).map((r) => r.bytes.toString("latin1")).join("");
   assert.ok(sent.length > 0, "a pack was sent");
   for (const plain of ["架空商事", "yamada", "CorporateDecision", "itonami-kaisha", "fixture-kk"]) assert.ok(!sent.includes(plain), `plaintext ${plain} on the wire`);
-  assert.match(await page.locator("main.content").innerText(), /送りました/);
-  assert.equal(outsideRequests.length, 0, "the app itself never fetches yataverse.com");
+  assert.equal(outsideRequests.length, 0, "no request goes anywhere but the broker's declared origin");
 });
 
-test("settings: without the runtime broker nothing can be sent (fail closed)", async (t) => {
-  const { page } = await openApp(t);
+test("settings: a denied operation sends nothing (fail closed)", async (t) => {
+  const { page, server } = await openApp(t, { consent: "deny" });
   await page.locator('button[aria-label="設定を開く"]').click();
-  assert.equal(await page.locator("#pin-send").isDisabled(), true);
-  assert.match(await page.locator("main.content").innerText(), /送信の窓口（Kotoba client-runtime）がない/);
+  await page.locator("#pin-send").click();
+  await page.waitForFunction(() => document.querySelector("#pin-send") && !document.querySelector("#pin-send").disabled, null, { timeout: 20000 });
+  assert.equal(server.requests.length, 0, "a denied operation reaches nothing");
+  assert.doesNotMatch(await page.locator("main.content").innerText(), /送りました/);
 });
 
 test("books: missing trial balance blocks the ontology snapshot; a balanced one is recorded only after the card", async (t) => {

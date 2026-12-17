@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { dispatch, hasMessage, kw, query, stateJson, translate, type Json, type Lang } from "../rules.ts";
 import type { EdnValue } from "../edn.ts";
 import { KaishaStoreError } from "../storage/errors.ts";
-import type { SealedStateStore } from "../storage/sealed-store.ts";
+import type { YataverseSqlStore } from "../storage/yataverse-sql-store.ts";
 import { local } from "./messages.ts";
 
 export type Tab = "home" | "meetings" | "ringi" | "books" | "chat";
@@ -25,7 +25,7 @@ export interface Kaisha {
   today: string;
   nav: Nav;
   go(patch: Partial<Nav>): void;
-  error: { code: string; problems: Json[] | null } | null;
+  error: { code: string; problems: Json[] | null; store?: string } | null;
   clearError(): void;
   act(ev: Event): Promise<boolean>;
   approval: ApprovalRequest | null;
@@ -43,7 +43,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 export const todayOf = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 export const nowOf = (d = new Date()) => `${todayOf(d)}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
 
-export function KaishaProvider(props: { initialState: string; store: SealedStateStore | null; initialLang: Lang; onSaved?: (rev: number) => void; children: ReactNode }) {
+export function KaishaProvider(props: { initialState: string; store: YataverseSqlStore | null; initialLang: Lang; onSaved?: (rev: number) => void; children: ReactNode }) {
   const [stateEdn, setStateEdn] = useState(props.initialState);
   const stateRef = useRef(props.initialState);
   const [lang, setLang] = useState<Lang>(props.initialLang);
@@ -59,7 +59,7 @@ export function KaishaProvider(props: { initialState: string; store: SealedState
       if (store) { const rev = await store.save(next); props.onSaved?.(rev); } // sealed write first; memory changes only after it succeeded
     } catch (e) {
       const code = e instanceof KaishaStoreError ? e.code : "KAISHA_STORE_UNAVAILABLE";
-      setError({ code: code === "KAISHA_STORE_CONFLICT" ? code : "storage-save-failed", problems: null });
+      setError({ code: code === "KAISHA_STORE_CONFLICT" ? code : "storage-save-failed", problems: null, store: code });
       return false;
     }
     stateRef.current = next;

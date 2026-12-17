@@ -1,13 +1,15 @@
 // Opens the encrypted store before the first paint. Outcomes:
-//   ready   - state loaded (or the fictional sample on first run) and every save is sealed
+//   ready   - state loaded from the encrypted Yataverse SQL pack (or the fictional sample on first run); every save is a new sealed pack
 //   locked  - the store cannot be opened; nothing is shown from, or written to, localStorage
 //   offline - the explicit opt-in (?offline=1 + button): in-memory only, nothing is written anywhere
 import type { Broker } from "@itonami/series-app/osdk-host";
 import { initialState, parseState, stateJson } from "./rules.ts";
 import { assertCompanyId, type CompanyId } from "./storage/company-id.ts";
-import { IndexedDbKeyCustody, type KeyCustody } from "./storage/custody.ts";
+import { type KeyCustody } from "./storage/custody.ts";
 import { KaishaStoreError } from "./storage/errors.ts";
-import { SealedStateStore, WebStorageMedium, type CipherMedium } from "./storage/sealed-store.ts";
+import { WebStorageMedium, type CipherMedium } from "./storage/medium.ts";
+import { YataverseSqlStore } from "./storage/yataverse-sql-store.ts";
+import { brokerPackTransport } from "./broker.ts";
 
 export const LEGACY_KEYS = ["itonami.kaisha.state.v2", "itonami.kaisha.state.v1"] as const;
 export const ACTIVE_COMPANY_KEY = "itonami.kaisha.company.v1";
@@ -21,13 +23,13 @@ export interface BootEnv {
   storage: Storage;
   custody: KeyCustody;
   medium?: CipherMedium;
-  /** The Kotoba client-runtime broker handle, when the runtime provides one. Never created here. */
+  /** The broker the app built from its descriptor (src/broker.ts), or null when the page cannot host one. */
   broker?: Broker | null;
   offlineFlag: boolean;
 }
 
 export type BootResult =
-  | { kind: "ready"; store: SealedStateStore; custody: KeyCustody; companyId: CompanyId; stateEdn: string; legacy: string | null; broker: Broker | null }
+  | { kind: "ready"; store: YataverseSqlStore; custody: KeyCustody; companyId: CompanyId; stateEdn: string; legacy: string | null; broker: Broker | null }
   | { kind: "locked"; code: string; offlineAllowed: boolean; legacy: string | null }
   | { kind: "offline"; stateEdn: string };
 
@@ -52,7 +54,7 @@ export async function boot(env: BootEnv): Promise<BootResult> {
   } catch (e) {
     return { kind: "locked", code: (e as KaishaStoreError).code ?? "KAISHA_STORE_UNAVAILABLE", offlineAllowed: env.offlineFlag, legacy: null };
   }
-  const store = new SealedStateStore({ companyId, medium: env.medium ?? new WebStorageMedium(env.storage), custody: env.custody, companyIdOf });
+  const store = new YataverseSqlStore({ companyId, medium: env.medium ?? new WebStorageMedium(env.storage), custody: env.custody, transport: brokerPackTransport(env.broker ?? null), companyIdOf });
   try {
     const loaded = await store.load();
     if (loaded.kind === "empty") {

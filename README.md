@@ -58,7 +58,7 @@ bb test                  # test（clojure -M:test でも同じ）
 bb ui                    # 旧画面の JS（JVM で shadow-cljs）
 bb rules                 # React 画面が読む規則の ESM（target/rules/rules.js）
 pnpm run build           # 旧画面・規則・OSDK SDK・React 画面のビルドと dist/ の組み立て
-pnpm run test:react      # React 画面の型検査と単体テスト（保存・OSDK・bridge）
+pnpm run test:react      # React 画面の型検査と単体テスト（暗号化 Yataverse SQL 保存・broker・OSDK・bridge）
 pnpm run test:browser    # Headless Chrome runtime UI tests against dist/ (optional CHROME_BIN)
 cargo build --features custom-protocol --manifest-path src-tauri/Cargo.toml   # desktop
 pnpm run build:android   # Android APK（JDK・SDK・NDK が必要。未検証）
