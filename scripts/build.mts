@@ -1,9 +1,11 @@
 // 静的ファイルの組み立て。サーバーで動く処理はない（dist/ をそのまま Tauri が埋め込む）。
-// 前提: `bb ui` で target/app/main.js ができていること。
+// 前提: `bb ui`（旧画面 target/app/main.js）と `bb rules` + react/ の build（React 画面 target/react/main.js）が済んでいること。
+// index.html は React 画面。旧画面は legacy.html（ロールバック用。parity が確認できるまで残す。AWAI-4507）。
 import {mkdir, copyFile, readFile, writeFile, rm} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {resolve} from 'node:path';
 import {createHash} from 'node:crypto';
+import {buildDescriptor} from './descriptor.mts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const out = resolve(root, 'dist');
@@ -30,13 +32,16 @@ const awaiCss = `.awai-ui{${colors('light')}${dsColors('light')}${dimCss}}\n@med
 
 await rm(out, {recursive: true, force: true});
 await mkdir(out, {recursive: true});
-await copyFile(resolve(root, 'target/app/main.js'), resolve(out, 'main.js'));
+await copyFile(resolve(root, 'target/react/main.js'), resolve(out, 'main.js'));
 await copyFile(resolve(root, 'web/index.html'), resolve(out, 'index.html'));
+await copyFile(resolve(root, 'target/app/main.js'), resolve(out, 'legacy.js'));
+await copyFile(resolve(root, 'web/legacy.html'), resolve(out, 'legacy.html'));
 await copyFile(resolve(root, 'web/style.css'), resolve(out, 'style.css'));
 const icons = ['calendar', 'meeting', 'approval', 'ledger', 'chat', 'back', 'settings', 'chevron'];
 await mkdir(resolve(out, 'icons'), {recursive: true});
 for (const i of icons) await copyFile(resolve(root, `web/icons/${i}.svg`), resolve(out, `icons/${i}.svg`));
 await writeFile(resolve(out, 'awai-ui.css'), awaiCss);
+await copyFile(resolve(root, 'react/node_modules/@itonami/series-app/vendor/kotoba-client-consent.css'), resolve(out, 'kotoba-client-consent.css'));
 await writeFile(resolve(out, 'awai-ui-LICENSE.txt'), vendor['LICENSE']);
 // awai-ui.css の @font-face が読む Noto Sans JP（OFL）。
 await mkdir(resolve(out, 'ui-assets'), {recursive: true});
@@ -44,31 +49,10 @@ await writeFile(resolve(out, 'ui-assets/noto-jp.woff2'), vendor['noto-jp.woff2']
 await writeFile(resolve(out, 'ui-assets/font-OFL.txt'), vendor['font-OFL.txt']);
 
 const pkg = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
-const descriptor = {
-  schema: 'kotoba.app.client-runtime.v1',
-  target: 'browser',
-  profile: 'trusted-page-v1',
-  entry: 'index.html',
-  'local-state': {adapter: 'localstorage', schema: 'itonami.kaisha.state.v2', version: 2},
-  workers: [],
-  // Encrypted pins of the on-device OSDK store (osdk/on-device.mts; @itonami/series-app/osdk-host
-  // packOperations()). Owner approval 2026-12-06; yataverse.com is operated by AWAI Network LLC (US).
-  operations: ['upload', 'download'].map(operation => ({
-    capability: 'yataverse.store', service: 'awai.fs', operation,
-    consent: 'each-operation', 'data-categories': ['encrypted-ontology-snapshot', 'opaque-pack-id'],
-    endpoint: {origin: 'https://yataverse.com', routes: [{method: operation === 'upload' ? 'PUT' : 'GET', 'path-prefix': '/awai-drive/v1/packs/', 'query-params': []}]},
-    disclosure: {
-      recipient: 'AWAI Network LLC', country: 'US', 'country-name': 'アメリカ合衆国',
-      'foreign-info-url': 'https://disclosures.awai.network/network.itonami.kaisha/foreign-info.html#us',
-      data: ['暗号化した会社の記録のまとまり（端末の鍵でしか開けません）', 'まとまりの識別子（SHA-256）', '端末の IP アドレス', '送信の時刻', 'ブラウザの種類と版'],
-      purpose: '端末内の記録を暗号化したまま yataverse.com に保管し、あとで端末に戻すため',
-      'special-care': false, frequency: 'one-time', withdrawal: '設定 › 許可した送信'
-    }
-  }))
-};
+const descriptor = buildDescriptor();
 await writeFile(resolve(out, 'descriptor.json'), JSON.stringify(descriptor, null, 2) + '\n');
 
-const names = ['index.html', 'style.css', 'main.js', 'awai-ui.css', 'awai-ui-LICENSE.txt', 'descriptor.json', 'ui-assets/noto-jp.woff2', 'ui-assets/font-OFL.txt', ...icons.map(i => `icons/${i}.svg`)];
+const names = ['index.html', 'legacy.html', 'legacy.js', 'style.css', 'main.js', 'awai-ui.css', 'awai-ui-LICENSE.txt', 'descriptor.json', 'kotoba-client-consent.css', 'ui-assets/noto-jp.woff2', 'ui-assets/font-OFL.txt', ...icons.map(i => `icons/${i}.svg`)];
 const files = {};
 for (const n of names) files[n] = sha(await readFile(resolve(out, n)));
 const core = {};

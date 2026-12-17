@@ -49,7 +49,7 @@ async function openApp(t, { locale = "ja-JP", viewport = { width: 390, height: 8
     return route.fulfill({ path: fileURLToPath(target) });
   });
 
-  await page.goto(origin);
+  await page.goto(`${origin}/legacy.html`);
   await page.locator(".app-bar h1").waitFor({ state: "visible" });
   await page.locator("nav.tabs").waitFor({ state: "visible" });
 

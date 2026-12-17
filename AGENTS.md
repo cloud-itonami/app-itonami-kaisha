@@ -17,4 +17,10 @@ Owner decision: the Foundry v2 API runs on the device, and yataverse.com stores 
 (cloud-itonami/itonami-lib, pinned by commit SHA in `osdk/package.json`). The official `@osdk/client`
 talks to it over a virtual origin. `pin()` seals the whole store into one encrypted pack and uploads
 it to `https://yataverse.com/awai-drive/v1/packs/<sha256>` through the canonical broker
-(`yataverse.store` / `awai.fs` `upload` and `download`). Both are declared in `descriptor.json` (scripts/build.mjs). The foreign-information page `https://disclosures.awai.network/network.itonami.kaisha/foreign-info.html#us` and the public list of sending must name AWAI Network LLC before release.
+(`yataverse.store` / `awai.fs` `upload` and `download`). Both are declared in `descriptor.json` (scripts/build.mts). The foreign-information page `https://disclosures.awai.network/network.itonami.kaisha/foreign-info.html#us` and the public list of sending must name AWAI Network LLC before release.
+## React UI and encrypted storage (AWAI-4507)
+
+- `react/` is the production UI (`dist/index.html`). The legacy ClojureScript UI stays at `dist/legacy.html` as the rollback path until parity is signed off; delete it only in a follow-up.
+- Legal, approval and accounting rules stay in `src/kaisha/*.cljc`. React calls them only through `ui/kaisha/bridge.cljs` (`bb rules`); never re-implement a rule in TypeScript.
+- The React UI never writes the state in plaintext. `react/src/storage/yataverse-sql-store.ts` seals it as an encrypted `yataverse.ontology.snapshot/v2` pack (per-page AES-256-GCM, companyId-bound key), uploads it only through the broker the app builds from its own descriptor (`react/src/broker.ts`; there is no global handle), and reads it back with Ontology SQL on the device. The vendored upstream code is `vendor/yataverse/` (pinned; regenerate with `react/vendor-yataverse.mts`, never edit). When key custody, the broker, consent or the remote is unavailable the UI locks; the only plaintext path is the explicit `?offline=1` mode, which writes nothing at all.
+- Writes to the ontology use the three existing OSDK actions through `validateKaishaOperation`; uploads go only through the canonical broker (`yataverse.store` / `awai.fs`). See `docs/react-ontology-sql.md` for the missing upstream contracts.

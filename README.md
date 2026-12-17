@@ -39,10 +39,11 @@
 | 場所 | 中身 |
 |---|---|
 | `src/kaisha/*.cljc` | domain と規則（純粋な関数）。JVM・Babashka・ClojureScript で同じものが動く |
-| `ui/kaisha/ui.cljs` | 画面。`kaisha.app/dispatch` で状態を更新し、`localStorage` にだけ保存する |
+| `react/` | 画面（AWAI-4507）。Palantir `@osdk/react` / `@osdk/react-components`。規則は `ui/kaisha/bridge.cljs`（`bb rules`）越しに `src/kaisha/*.cljc` を呼ぶだけ。保存は AES-256-GCM の暗号文だけ、元帳のスナップショットは端末の OSDK（`osdk/`）へ。詳細は [docs/react-ontology-sql.md](docs/react-ontology-sql.md) |
+| `ui/kaisha/ui.cljs` | 旧画面（`dist/legacy.html`、ロールバック用）。`kaisha.app/dispatch` で状態を更新し、`localStorage` に平文で保存する。parity が確認できるまで残す |
 | `web/` | HTML と CSS。色・余白は awai-ui のトークンだけを使う |
 | `vendor/awai-ui/` | awai-os `packages/awai-ui` の固定 revision の CSS・トークン・Noto Sans JP（OFL）。`PINS.json` の sha256 が変わるとビルドが止まる |
-| `scripts/build.mjs` | `dist/` を組み立て、`descriptor.json`（`kotoba.app.client-runtime.v1`、operations は空）と `release.json`（sha256）を書く |
+| `scripts/build.mts` | `dist/` を組み立て、`descriptor.json`（`kotoba.app.client-runtime.v1`、operations は空）と `release.json`（sha256）を書く |
 | `src-tauri/` | Tauri 3.0.0-alpha.6 の薄い host（yotei と同じ固定）。ネットワーク・ファイル・shell の権限は持たない |
 
 行政手続きの判定と制度パックは [app-itonami-egov](https://github.com/network-awai/app-itonami-egov) が正。`vendor/egov/` に revision と sha256 を固定して取り込み（`PINS.json`、test が照合）、ここでは書き換えない。直すときは egov を直してから固定を更新する。
@@ -54,8 +55,10 @@
 
 ```bash
 bb test                  # test（clojure -M:test でも同じ）
-bb ui                    # 画面の JS（JVM で shadow-cljs）
-pnpm run build           # 画面のビルドと dist/ の組み立て
+bb ui                    # 旧画面の JS（JVM で shadow-cljs）
+bb rules                 # React 画面が読む規則の ESM（target/rules/rules.js）
+pnpm run build           # 旧画面・規則・OSDK SDK・React 画面のビルドと dist/ の組み立て
+pnpm run test:react      # React 画面の型検査と単体テスト（暗号化 Yataverse SQL 保存・broker・OSDK・bridge）
 pnpm run test:browser    # Headless Chrome runtime UI tests against dist/ (optional CHROME_BIN)
 cargo build --features custom-protocol --manifest-path src-tauri/Cargo.toml   # desktop
 pnpm run build:android   # Android APK（JDK・SDK・NDK が必要。未検証）
