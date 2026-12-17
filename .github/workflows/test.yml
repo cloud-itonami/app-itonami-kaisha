@@ -58,6 +58,9 @@ jobs:
   # then the static build and the headless-Chrome tests (React at /, legacy rollback at /legacy.html).
   react:
     runs-on: ubuntu-latest
+    env:
+      # the git-hosted itonami-lib is prepared in the store; Node refuses to strip types under node_modules
+      npm_config_store_dir: /home/runner/.pnpm-store
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
