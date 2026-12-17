@@ -237,7 +237,7 @@ global.document.body.appendChild(appRoot);
 
 async function run() {
   console.log('1. Loading Kaisha app...');
-  await import('../dist/main.js');
+  await import('../dist/legacy.js');
   
   console.log('2. Finding representative officer verify button on Home screen...');
   const verifyBtn = appRoot.querySelectorAll('button').find(b => b.textContent.includes('登記事項で確認した'));

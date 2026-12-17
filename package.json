@@ -6,12 +6,13 @@
   "packageManager": "pnpm@10.17.1",
   "license": "Apache-2.0",
   "scripts": {
-    "build": "bb ui && node scripts/build.mjs",
-    "test:ui": "node scripts/test-approval-ui.mjs",
+    "build": "bb ui && bb rules && pnpm -C osdk install --frozen-lockfile && pnpm -C osdk run build:sdk && pnpm -C react install --frozen-lockfile && pnpm -C react run build && node scripts/build.mts",
+    "test:ui": "node scripts/test-approval-ui.mts",
     "test:browser": "node --test test/*.browser.js",
     "tauri": "tauri",
     "build:desktop": "pnpm run build && tauri build --no-bundle",
-    "build:android": "pnpm run build && tauri android build --apk --target aarch64"
+    "build:android": "pnpm run build && tauri android build --apk --target aarch64",
+    "test:react": "pnpm -C react run typecheck && pnpm -C react test"
   },
   "devDependencies": {
     "@tauri-apps/cli": "3.0.0-alpha.6",

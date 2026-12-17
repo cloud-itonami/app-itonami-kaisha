@@ -1,0 +1,34 @@
+{
+  "name": "@itonami/kaisha-react",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.17.1",
+  "engines": {
+    "node": ">=22.18 <27"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.mts",
+    "build": "node build.mts"
+  },
+  "dependencies": {
+    "@itonami/series-app": "github:cloud-itonami/itonami-lib#baaae4155234a1191de579db9aebed0635dc9303",
+    "@osdk/api": "2.96.0",
+    "@osdk/client": "2.96.0",
+    "@osdk/react": "2.96.0",
+    "@osdk/react-components": "0.74.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "@osdk/foundry.admin": "2.90.0",
+    "@osdk/foundry.core": "2.90.0",
+    "classnames": "2.5.1"
+  },
+  "devDependencies": {
+    "@types/node": "24.13.2",
+    "@types/react": "^18.3.20",
+    "@types/react-dom": "^18.3.6",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3"
+  }
+}

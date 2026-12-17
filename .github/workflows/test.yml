@@ -37,7 +37,6 @@ jobs:
           node-version: '22'
       - run: bb test-cljs
       - run: bb ui
-      - run: node scripts/build.mjs
   # OSDK spec ⇔ implementation conformance: runs src/kaisha/*.cljc under nbb
   # and compares it with the OSDK ontology and validator (osdk/conformance/).
   osdk:
@@ -55,3 +54,27 @@ jobs:
           version: 10.17.1
       - run: pnpm install --frozen-lockfile --store-dir ~/.pnpm-store
       - run: pnpm run check
+  # React UI (AWAI-4507): rules ESM from src/kaisha/*.cljc, typed bridge, encrypted storage, OSDK adapters,
+  # then the static build and the headless-Chrome tests (React at /, legacy rollback at /legacy.html).
+  react:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: DeLaGuardo/setup-clojure@12.5
+        with:
+          cli: 1.12.0.1530
+          bb: 1.12.218
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 10.17.1
+      - run: pnpm install --frozen-lockfile --store-dir ~/.pnpm-store
+      - run: pnpm run build
+      - run: pnpm run test:react
+      - run: pnpm run test:browser

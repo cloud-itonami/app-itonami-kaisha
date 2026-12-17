@@ -1,5 +1,6 @@
 // 静的ファイルの組み立て。サーバーで動く処理はない（dist/ をそのまま Tauri が埋め込む）。
-// 前提: `bb ui` で target/app/main.js ができていること。
+// 前提: `bb ui`（旧画面 target/app/main.js）と `bb rules` + react/ の build（React 画面 target/react/main.js）が済んでいること。
+// index.html は React 画面。旧画面は legacy.html（ロールバック用。parity が確認できるまで残す。AWAI-4507）。
 import {mkdir, copyFile, readFile, writeFile, rm} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import {resolve} from 'node:path';
@@ -30,8 +31,10 @@ const awaiCss = `.awai-ui{${colors('light')}${dsColors('light')}${dimCss}}\n@med
 
 await rm(out, {recursive: true, force: true});
 await mkdir(out, {recursive: true});
-await copyFile(resolve(root, 'target/app/main.js'), resolve(out, 'main.js'));
+await copyFile(resolve(root, 'target/react/main.js'), resolve(out, 'main.js'));
 await copyFile(resolve(root, 'web/index.html'), resolve(out, 'index.html'));
+await copyFile(resolve(root, 'target/app/main.js'), resolve(out, 'legacy.js'));
+await copyFile(resolve(root, 'web/legacy.html'), resolve(out, 'legacy.html'));
 await copyFile(resolve(root, 'web/style.css'), resolve(out, 'style.css'));
 const icons = ['calendar', 'meeting', 'approval', 'ledger', 'chat', 'back', 'settings', 'chevron'];
 await mkdir(resolve(out, 'icons'), {recursive: true});
@@ -49,7 +52,8 @@ const descriptor = {
   target: 'browser',
   profile: 'trusted-page-v1',
   entry: 'index.html',
-  'local-state': {adapter: 'localstorage', schema: 'itonami.kaisha.state.v2', version: 2},
+  // React 画面は AES-256-GCM の暗号文だけを保存する（平文は書かない）。旧画面（legacy.html）だけが v2 の平文を使う。
+  'local-state': {adapter: 'localstorage', schema: 'itonami.kaisha.sealed-state.v1', version: 3},
   workers: [],
   // Encrypted pins of the on-device OSDK store (osdk/on-device.mts; @itonami/series-app/osdk-host
   // packOperations()). Owner approval 2026-12-06; yataverse.com is operated by AWAI Network LLC (US).
@@ -68,7 +72,7 @@ const descriptor = {
 };
 await writeFile(resolve(out, 'descriptor.json'), JSON.stringify(descriptor, null, 2) + '\n');
 
-const names = ['index.html', 'style.css', 'main.js', 'awai-ui.css', 'awai-ui-LICENSE.txt', 'descriptor.json', 'ui-assets/noto-jp.woff2', 'ui-assets/font-OFL.txt', ...icons.map(i => `icons/${i}.svg`)];
+const names = ['index.html', 'legacy.html', 'legacy.js', 'style.css', 'main.js', 'awai-ui.css', 'awai-ui-LICENSE.txt', 'descriptor.json', 'ui-assets/noto-jp.woff2', 'ui-assets/font-OFL.txt', ...icons.map(i => `icons/${i}.svg`)];
 const files = {};
 for (const n of names) files[n] = sha(await readFile(resolve(out, n)));
 const core = {};
