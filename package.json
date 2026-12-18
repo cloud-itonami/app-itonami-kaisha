@@ -3,7 +3,6 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@10.17.1",
   "license": "Apache-2.0",
   "scripts": {
     "build": "bb ui && bb rules && pnpm -C osdk install --frozen-lockfile && pnpm -C osdk run build:sdk && pnpm -C react install --frozen-lockfile && pnpm -C react run build && node scripts/build.mts",
