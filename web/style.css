@@ -1,6 +1,6 @@
 /* Kaisha の配置。Figma の提案（umqCqP5KSjLWh9fhCI1HaN、ページ 319:2）に合わせる。
    色は awai-ui のトークン（--awai-*）と、Figma の Awai DS · market & status から作った
-   --awai-up / --awai-down / --awai-warning などだけを使う（scripts/build.mjs が生成）。 */
+   --awai-up / --awai-down / --awai-warning などだけを使う（scripts/build.mts が生成）。 */
 *{box-sizing:border-box}
 body{margin:0;min-block-size:100dvh;background:var(--awai-background)}
 .shell{max-inline-size:640px;margin-inline:auto;min-block-size:100dvh;display:flex;flex-direction:column}

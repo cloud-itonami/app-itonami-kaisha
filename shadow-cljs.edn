@@ -6,6 +6,20 @@
                 :asset-path "."
                 :modules {:main {:init-fn kaisha.ui/init}}
                 :compiler-options {:optimizations :advanced}}
+          ;; React 画面（react/）が読む、規則の ESM。法・承認・会計の判定は ClojureScript の
+          ;; src/kaisha/*.cljc だけが持ち、TypeScript は kaisha.bridge 越しに呼ぶ（AWAI-4507）。
+          :rules {:target :esm
+                  :output-dir "target/rules"
+                  :modules {:rules {:exports {initialState kaisha.bridge/initial-state
+                                              parseState kaisha.bridge/parse-state
+                                              stateJson kaisha.bridge/state-json
+                                              dispatch kaisha.bridge/dispatch
+                                              t kaisha.bridge/t
+                                              hasMsg kaisha.bridge/has-msg
+                                              missingKeys kaisha.bridge/missing-keys
+                                              query kaisha.bridge/query
+                                              lawTitle kaisha.bridge/law-title}}}
+                  :compiler-options {:optimizations :advanced}}
           ;; 同じ test を ClojureScript（node）でも走らせる。画面は ClojureScript で動くため。
           :test {:target :node-test
                  :output-to "target/test/test.cjs"

@@ -1,0 +1,9 @@
+{
+  "schema": "kaisha.vendor.pins.v1",
+  "source": "https://github.com/network-awai/app-itonami-yataverse/tree/bf74aa9816b01dcd429d11417b322a3131a5dfac",
+  "revision": "bf74aa9816b01dcd429d11417b322a3131a5dfac",
+  "note": "src/snapshot-v2/{private-pages,sql-table-adapter,codec}.mts と src/ontology-sql.mts を束ねたもの。node:crypto/zlib/Buffer だけ scripts/vendor-yataverse.mts で差し替える。上流を直してから再生成し、revision と sha256 を更新する。",
+  "files": {
+    "snapshot-v2.js": "508ade1fa4d2ee3bcdc0f078783f38b4ac054398efc81759718ef57d51558079"
+  }
+}

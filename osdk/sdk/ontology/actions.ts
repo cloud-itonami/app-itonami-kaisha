@@ -1,5 +1,3 @@
-export { approveRingiKikaku } from './actions/approveRingiKikaku.js';
-export { importKaikeiShouruishouSnapshot } from './actions/importKaikeiShouruishouSnapshot.js';
-export { recordTorishimariyakuKaiinKetsugi } from './actions/recordTorishimariyakuKaiinKetsugi.js';
-export { registerHoujinHoujinShuuzoku } from './actions/registerHoujinHoujinShuuzoku.js';
-export { updateKaishaHoujinKakusha } from './actions/updateKaishaHoujinKakusha.js';
+export { approveKaishaRingi } from './actions/approveKaishaRingi.js';
+export { importTrialBalanceSnapshot } from './actions/importTrialBalanceSnapshot.js';
+export { recordCorporateDecision } from './actions/recordCorporateDecision.js';

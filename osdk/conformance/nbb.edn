@@ -1,0 +1,2 @@
+;; nbb reads src/kaisha/*.cljc directly (pure, no external deps).
+{:paths ["../../src"]}

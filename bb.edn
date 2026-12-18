@@ -7,6 +7,8 @@
   test-cljs {:doc "同じ test を ClojureScript（node）で実行する（JVM で shadow-cljs を使う）"
              :task (do (shell "clojure -M:ui -m shadow.cljs.devtools.cli compile test")
                        (shell "node target/test/test.cjs"))}
+  rules {:doc "React 画面が読む規則の ESM をビルドする（target/rules/rules.js、JVM で shadow-cljs）"
+         :task (shell "clojure -M:ui -m shadow.cljs.devtools.cli release rules")}
   ui {:doc "画面の JS をビルドする（JVM で shadow-cljs）"
       :task (do (babashka.fs/delete-tree "target") (babashka.fs/delete-tree ".shadow-cljs")
                 (shell "clojure -M:ui -m shadow.cljs.devtools.cli release app"))}}}
