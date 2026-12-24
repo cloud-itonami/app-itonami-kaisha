@@ -1,0 +1,74 @@
+{
+  "schema": "awai-repo-ci.v1",
+  "image": "awai-ci-clj24:20261217",
+  "jobs": [
+    {
+      "id": "test",
+      "memoryMiB": 2048,
+      "install": [
+        "clojure -P -M:test"
+      ],
+      "steps": [
+        {
+          "id": "babashka",
+          "run": "bb test"
+        },
+        {
+          "id": "jvm",
+          "run": "clojure -M:test"
+        }
+      ]
+    },
+    {
+      "id": "ui",
+      "memoryMiB": 4096,
+      "install": [
+        "clojure -P -M:ui"
+      ],
+      "steps": [
+        {
+          "id": "test-cljs",
+          "run": "bb test-cljs"
+        },
+        {
+          "id": "build",
+          "run": "bb ui"
+        }
+      ]
+    },
+    {
+      "id": "osdk",
+      "workdir": "osdk",
+      "memoryMiB": 3072,
+      "install": [
+        "pnpm install --frozen-lockfile"
+      ],
+      "steps": [
+        {
+          "id": "check",
+          "run": "pnpm run check"
+        }
+      ]
+    },
+    {
+      "id": "react",
+      "install": [
+        "pnpm install --frozen-lockfile",
+        "pnpm -C osdk install --frozen-lockfile",
+        "pnpm -C react install --frozen-lockfile",
+        "clojure -P -M:ui"
+      ],
+      "steps": [
+        {
+          "id": "build",
+          "run": "pnpm run build",
+          "timeoutSec": 1800
+        },
+        {
+          "id": "test",
+          "run": "pnpm run test:react"
+        }
+      ]
+    }
+  ]
+}
