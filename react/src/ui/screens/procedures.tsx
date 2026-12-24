@@ -1,5 +1,5 @@
 import { kw } from "../../rules.ts";
-import { useKaisha, nowOf } from "../context.tsx";
+import { useKaisha, nowOf, type MoveDraft } from "../context.tsx";
 import { useHelpers } from "../helpers.tsx";
 import { Banner, Btn, Caption, Card, Chip, Field, formValues, H2, SettingsRow, Stat } from "../kit.tsx";
 
@@ -12,18 +12,21 @@ export function ProceduresSection() {
     <>
       <H2>{t("proc/heading")}</H2>
       {moves.length ? <div className="settings-list">
-        {[...moves].reverse().map((mv) => <SettingsRow key={mv["procedure/id"]} title={t("proc/move-row", { to: placeName(mv.to) })} detail={t("proc/move-row-detail", { date: mv["moved-on"] })} onClick={() => go({ screen: "procedure", procedure: mv["procedure/id"] })} />)}
+        {[...moves].reverse().map((mv) => <SettingsRow key={mv["procedure/id"]} title={t("proc/move-row", { to: placeName(mv.to) })} detail={t("proc/move-row-detail", { date: mv["moved-on"] })} onClick={() => go({ screen: "procedure", procedure: mv["procedure/id"], move: null })} />)}
       </div> : null}
-      <button className="awai-button awai-button--text align-start" type="button" onClick={() => go({ screen: "move" })}>{t("proc/record-move")}</button>
+      <button className="awai-button awai-button--text align-start" type="button" onClick={() => go({ screen: "move", move: null })}>{t("proc/record-move")}</button>
     </>
   );
 }
 
 const refOf = (v: string) => { const [ns, name] = v.split("/"); return name ? kw(`${ns}/${name}`) : kw(v); };
 
+const moveArgs = (d: MoveDraft) => ({ to: { country: kw(d.country), subdivision: refOf(d.to) }, "moved-on": d.movedOn, "address-confirmed?": d.confirmed });
+
+/** The form only computes candidates. It changes no state; recording is the button on the candidates screen. */
 export function MoveView() {
   const k = useKaisha();
-  const { t, act, go } = k;
+  const { t, go, nav } = k;
   const { placeName } = useHelpers();
   const from = k.s.company["company/address"];
   const country: string = from?.country ?? "jp";
@@ -31,17 +34,15 @@ export function MoveView() {
   return (
     <form className="form" onSubmit={(e) => {
       const { v } = formValues(e);
-      const id = `p-${nowOf()}`;
-      void act({ type: "procedure/head-office-move", id, to: { country: kw(country), subdivision: refOf(v.to!) }, "moved-on": v["moved-on"]!, "address-confirmed?": v.confirmed === "yes" })
-        .then((ok) => { if (ok) go({ screen: "procedure", procedure: id }); });
+      go({ screen: "procedure", procedure: null, move: { country, to: v.to!, movedOn: v["moved-on"]!, confirmed: v.confirmed === "yes" } });
     }}>
       <Stat label={t("proc/from")} value={placeName(from)} />
       <div className="field-group">
-        <Field label={t("proc/to")} unit="▾"><select name="to" required>{options.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</select></Field>
+        <Field label={t("proc/to")} unit="▾"><select name="to" required defaultValue={nav.move?.to}>{options.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</select></Field>
         <Caption>{t("proc/to-note")}</Caption>
       </div>
-      <Field label={t("proc/moved-on")}><input name="moved-on" type="date" required /></Field>
-      <label className="check-row"><input type="checkbox" name="confirmed" value="yes" />{t("proc/confirm-address")}</label>
+      <Field label={t("proc/moved-on")}><input name="moved-on" type="date" required defaultValue={nav.move?.movedOn} /></Field>
+      <label className="check-row"><input type="checkbox" name="confirmed" value="yes" defaultChecked={nav.move?.confirmed} />{t("proc/confirm-address")}</label>
       <Btn style="primary" type="submit">{t("proc/plan")}</Btn>
       <Caption>{t("proc/move-note")}</Caption>
     </form>
@@ -56,13 +57,27 @@ export function ProcedureView() {
   const k = useKaisha();
   const { t, act, go } = k;
   const { placeName } = useHelpers();
-  const d = k.q("move-plan", k.nav.procedure ?? "", k.today);
+  const draft = k.nav.procedure ? null : k.nav.move;
+  const d = draft ? k.q("move-preview", moveArgs(draft), k.today) : k.q("move-plan", k.nav.procedure ?? "", k.today);
   const mv = d.procedure, plan = d.plan;
-  if (!mv || !plan) return null;
+  const back = draft ? <Btn style="text" id="move-edit" onClick={() => go({ screen: "move" })}>{t("proc/edit-input")}</Btn> : null;
+  if (d.error) return <><Banner tone="error" title={k.has(`error/${d.error}`) ? t(`error/${d.error}`) : t("error/generic", { code: d.error })} />{back}</>;
+  if (!plan) return null;
+  const chips = <Chip tone={draft ? "warning" : "neutral"}>{t(draft ? "proc/not-recorded" : "proc/recorded")}</Chip>;
+  const record = draft ? (
+    <>
+      <Btn style="primary" id="move-record" onClick={() => {
+        const id = `p-${nowOf()}`;
+        void act({ type: "procedure/head-office-move", id, ...moveArgs(draft) }).then((ok) => { if (ok) go({ procedure: id, move: null }); });
+      }}>{t("proc/record")}</Btn>
+      <Caption>{t("proc/record-note")}</Caption>
+      {back}
+    </>
+  ) : null;
   if (plan.status === "candidates") {
     return (
       <>
-        <div className="chips"><Chip tone="neutral">{t("proc/candidate")}</Chip>{plan.pack?.review !== "reviewed" ? <Chip tone="info">{t("app/review")}</Chip> : null}</div>
+        <div className="chips" data-plan-status="candidates">{chips}<Chip tone="neutral">{t("proc/candidate")}</Chip>{plan.pack?.review !== "reviewed" ? <Chip tone="info">{t("app/review")}</Chip> : null}</div>
         {(plan.candidates as any[]).map((cand, i) => {
           const dl = cand.deadline, st = cand["submit-to"];
           const reg = st?.["registry-office-for"];
@@ -86,18 +101,21 @@ export function ProcedureView() {
           <Caption>{t("proc/efiling-body")}</Caption>
           <button className="awai-button awai-button--text align-start" type="button" onClick={() => go({ screen: "identity" })}>{t("identity/open")}</button>
         </Card>
-        {d["added?"] ? <Caption cls="text">{t("proc/deadline-added")}</Caption>
+        {record ? record : d["added?"] ? <Caption cls="text">{t("proc/deadline-added")}</Caption>
           : <Btn style="tonal" onClick={() => void act({ type: "registration/add", title: t("proc/move-row", { to: placeName(mv.to) }), "change-on": mv["moved-on"], kind: kw("head-office-move") })}>{t("proc/add-deadline")}</Btn>}
         <Caption>{t("proc/note")}</Caption>
       </>
     );
   }
   const rk = reasonKey(k, plan.reason);
+  const blocked = plan.status === "blocked"; // blocked: a person can clear it. undetermined: outside the rules, no conclusion.
   return (
     <>
-      <Banner tone={plan.status === "blocked" ? "error" : "info"} title={t(`proc/reason-title-${rk}`)}>{t(`proc/reason-body-${rk}`, { review: plan["review-by"], code: plan.reason })}</Banner>
+      <div className="chips" data-plan-status={plan.status}>{chips}<Chip tone={blocked ? "warning" : "info"}>{t(blocked ? "proc/status-blocked" : "proc/status-undetermined")}</Chip></div>
+      <Banner tone={blocked ? "error" : "info"} title={t(`proc/reason-title-${rk}`)}>{t(`proc/reason-body-${rk}`, { review: plan["review-by"], code: plan.reason })}</Banner>
       {plan.reason === "representative-unconfirmed" ? <Btn style="tonal" onClick={() => go({ screen: "officers" })}>{t("proc/open-officers")}</Btn> : null}
-      {plan.status !== "blocked" ? <Caption>{t("proc/stopped-note")}</Caption> : null}
+      {!blocked ? <Caption>{t("proc/stopped-note")}</Caption> : null}
+      {record}
     </>
   );
 }

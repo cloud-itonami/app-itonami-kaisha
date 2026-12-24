@@ -56,7 +56,7 @@ export function Shell({ legacy }: { legacy: string | null }) {
   const name = s.company["company/name"];
   const bar = screen
     ? <AppBar title={t(SCREENS[screen].title)} onBack={() => go({ screen: SCREENS[screen].parent })}
-        subtitle={screen === "settings" ? name : screen === "procedure" ? t("proc/candidates-subtitle", { date: (s.procedures as any[]).find((x) => x["procedure/id"] === nav.procedure)?.["moved-on"] }) : SCREENS[screen].subtitle ? t(SCREENS[screen].subtitle!) : t("settings/title")} />
+        subtitle={screen === "settings" ? name : screen === "procedure" ? t("proc/candidates-subtitle", { date: nav.procedure ? (s.procedures as any[]).find((x) => x["procedure/id"] === nav.procedure)?.["moved-on"] : nav.move?.movedOn }) : SCREENS[screen].subtitle ? t(SCREENS[screen].subtitle!) : t("settings/title")} />
     : a ? <AppBar title={m["meeting/title"]} subtitle={matterLabel(m["meeting/body"], a["agenda/matter"])} onBack={() => go({ vote: null })} />
       : <AppBar title={t("app/title")} subtitle={name} onSettings={() => go({ screen: "settings" })} />;
   const body = (() => {

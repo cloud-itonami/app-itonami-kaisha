@@ -684,13 +684,12 @@
     [:form {:class "form"
             :on-submit (fn [^js e]
                          (.preventDefault e)
-                         (let [fd (js/FormData. (.-target e))
-                               id (str "p-" (now))]
-                           (when (act! {:type :procedure/head-office-move :id id
-                                        :to {:country country :subdivision (keyword (.get fd "to"))}
-                                        :moved-on (.get fd "moved-on")
-                                        :address-confirmed? (= "yes" (.get fd "confirmed"))})
-                             (go! :screen :procedure :procedure id))))}
+                         ;; 候補を出すだけ。state は変えない（記録は procedure-view のボタン）。
+                         (let [fd (js/FormData. (.-target e))]
+                           (go! :screen :procedure :procedure nil
+                                :move {:to {:country country :subdivision (keyword (.get fd "to"))}
+                                       :moved-on (.get fd "moved-on")
+                                       :address-confirmed? (= "yes" (.get fd "confirmed"))})))}
      (stat (t :proc/from) (place-name from))
      [:div {:class "field-group"}
       (field (t :proc/to) [:select {:name "to" :required true}
@@ -729,21 +728,36 @@
 
 (defn- procedure-view []
   (let [s @state c (:company s)
-        mv (app/find-by :procedure/id (:procedure @ui) (:procedures s))
-        plan (when mv (proc/head-office-move-plan c mv (today)))
+        draft (when-not (:procedure @ui) (:move @ui))
+        mv (or draft (app/find-by :procedure/id (:procedure @ui) (:procedures s)))
+        preview (when draft (app/head-office-move-preview s draft (today)))
+        plan (if draft (:plan preview) (when mv (proc/head-office-move-plan c mv (today))))
+        state-chip (chip (if draft :warning :neutral) (t (if draft :proc/not-recorded :proc/recorded)))
+        record (when draft
+                 (list
+                  (btn :primary (t :proc/record)
+                       #(let [id (str "p-" (now))]
+                          (when (act! (merge {:type :procedure/head-office-move :id id} draft))
+                            (go! :procedure id :move nil))))
+                  (caption (t :proc/record-note))))
         added? (some #(and (= (:on %) (:moved-on mv)) (= (:kind %) :head-office-move)) (:registrations s))]
-    (case (:status plan)
+    (case (if (:error preview) :input-error (:status plan))
+      :input-error
+      (banner :error (t (keyword "error" (name (:error preview)))) nil)
+
       :candidates
       (list
-       [:div {:class "chips"} (chip :neutral (t :proc/candidate)) (when (not= :reviewed (get-in plan [:pack :review])) (chip :info (t :app/review)))]
+       [:div {:class "chips"} state-chip (chip :neutral (t :proc/candidate)) (when (not= :reviewed (get-in plan [:pack :review])) (chip :info (t :app/review)))]
        (map candidate-card (:candidates plan))
        (when (= :withheld-unreviewed-pack (:submission-proposal plan))
          (banner :info (t :proc/withheld-title) (t :proc/withheld-body)))
        (card [:div {:class "card__head"} [:strong (t :proc/efiling)] (chip :neutral (t :proc/preparing))]
              (caption (t :proc/efiling-body))
              [:button {:class "awai-button awai-button--text align-start" :type "button" :on-click #(go! :screen :identity)} (t :identity/open)])
-       (if added?
-         (caption (t :proc/deadline-added) "text")
+       (cond
+         draft record
+         added? (caption (t :proc/deadline-added) "text")
+         :else
          (btn :tonal (t :proc/add-deadline)
               #(act! {:type :registration/add :title (t :proc/move-row {:to (place-name (:to mv))})
                       :change-on (:moved-on mv) :kind :head-office-move})))
@@ -751,11 +765,16 @@
       (let [k (reason-key (:reason plan))
             tone (if (= :blocked (:status plan)) :error :info)]
         (list
+         [:div {:class "chips"} state-chip
+          (if (= tone :error)
+            (chip :warning (t :proc/status-blocked))
+            (chip :info (t :proc/status-undetermined)))]
          (banner tone (t (keyword "proc" (str "reason-title-" k)))
                  (t (keyword "proc" (str "reason-body-" k)) {:review (:review-by plan) :code (some-> (:reason plan) name)}))
          (when (= :representative-unconfirmed (:reason plan))
            (btn :tonal (t :proc/open-officers) #(go! :screen :officers)))
-         (when (= tone :info) (caption (t :proc/stopped-note))))))))
+         (when (= tone :info) (caption (t :proc/stopped-note)))
+         record)))))
 
 (defn- address-view []
   (let [c (:company @state)
@@ -1183,7 +1202,9 @@
        screen (app-bar {:title (t (get-in screens [screen :title]))
                         :subtitle (cond (= screen :settings) (get-in s [:company :company/name])
                                         (= screen :procedure) (t :proc/candidates-subtitle
-                                                                 {:date (:moved-on (app/find-by :procedure/id (:procedure @ui) (:procedures s)))})
+                                                                 {:date (:moved-on (if-let [id (:procedure @ui)]
+                                                                                      (app/find-by :procedure/id id (:procedures s))
+                                                                                      (:move @ui)))})
                                         (get-in screens [screen :subtitle]) (t (get-in screens [screen :subtitle]))
                                         :else (t :settings/title))
                         :on-back #(go! :screen (get-in screens [screen :parent]))})

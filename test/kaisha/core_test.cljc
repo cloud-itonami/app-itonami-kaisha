@@ -416,6 +416,24 @@
       (is (= :same-address (:error (app/dispatch s {:type :procedure/head-office-move :id "p1" :to {:country :jp :subdivision :jp.fixture/city-a} :moved-on "2026-11-20"}))))
       (is (= :unknown-subdivision (:error (app/dispatch s {:type :company/address :address {:country :jp :subdivision :jp.fixture/nowhere}}))))
       (is (= 1 (count (:procedures (:state (app/dispatch s {:type :procedure/head-office-move :id "p1" :to (:to move) :moved-on "2026-11-20" :address-confirmed? true})))))))
+    (testing "候補の下見は state も監査も変えず、記録と同じ入力の判定を使う（P4）"
+      (let [s2 (assoc s :company verified)
+            r (app/head-office-move-preview s2 move "2026-11-18")
+            recorded (:state (app/dispatch s2 (assoc move :type :procedure/head-office-move :id "p1" :on "2026-11-18")))]
+        (is (= [:plan] (keys r)) "state を返さない")
+        (is (= :candidates (get-in r [:plan :status])))
+        (is (= (:plan r) (proc/head-office-move-plan (:company recorded) (first (:procedures recorded)) "2026-11-18"))
+            "記録したあとの計算と同じ結果になる")
+        (is (= [0 0] [(count (:procedures s2)) (count (:audit s2))]))
+        (is (= [1 1] [(count (:procedures recorded)) (count (:audit recorded))]) "記録で 1 件ずつ増える")
+        (is (= [:procedure/head-office-move "p1"] ((juxt :type :target) (first (:audit recorded)))))
+        (is (= :blocked (get-in (app/head-office-move-preview s move "2026-11-18") [:plan :status])) "代表権が未確認なら要対応")
+        (is (= :undetermined (get-in (app/head-office-move-preview s2 (assoc move :address-confirmed? false) "2026-11-18") [:plan :status])))
+        (doseq [[bad code] [[(assoc move :moved-on "") :missing-moved-on]
+                            [(assoc move :to nil) :missing-destination]
+                            [(assoc-in move [:to :subdivision] :jp.fixture/city-a) :same-address]]]
+          (is (= {:error code} (app/head-office-move-preview s2 bad "2026-11-18")))
+          (is (= code (:error (app/dispatch s2 (assoc bad :type :procedure/head-office-move :id "p1"))))))))
     (testing "市町村は制度パックにあるものだけ"
       (is (= [:jp.fixture/city-a :jp.fixture/city-b] (map first (proc/subdivisions :jp)))))))
 

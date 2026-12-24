@@ -220,6 +220,8 @@
                    {:procedure mv
                     :plan (when mv (proc/head-office-move-plan (:company s) mv today))
                     :added? (boolean (some #(and (= (:on %) (:moved-on mv)) (= (:kind %) :head-office-move)) (:registrations s)))}))
+   ;; 記録する前の下見。state は変えない。
+   "move-preview" (fn [s move today] (app/head-office-move-preview s move today))
    "identity" (fn [_] {:japan (idn/by-country :jp) :other (vec (remove #(= :jp (:country %)) idn/services))})
    "approval-preview" (fn [s op ev lang] (assoc (approval/preview s op ev {:lang lang})
                                                 :op (approval/normalize-op op)))
