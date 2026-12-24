@@ -11,7 +11,7 @@ p{margin:0}
 .caption{font-size:.75rem;line-height:1.4;overflow-wrap:anywhere}
 .muted{color:var(--awai-muted)}
 .text{color:var(--awai-text)}
-.link{color:var(--awai-primary);cursor:pointer;min-block-size:32px;display:flex;align-items:center}
+.link{color:var(--awai-primary);cursor:pointer;min-block-size:44px;display:flex;align-items:center}
 
 /* DS / App bar */
 .app-bar{display:flex;align-items:center;gap:12px;padding:12px 16px;position:sticky;inset-block-start:0;z-index:4;background:var(--awai-background)}
@@ -75,6 +75,8 @@ p{margin:0}
 .field__box{display:flex;align-items:center;gap:8px;min-block-size:48px;padding-inline:16px;border:1px solid var(--awai-border);border-radius:12px;background:var(--awai-surface)}
 .field__box :is(input,select){flex:1;min-inline-size:0;border:0;background:transparent;padding:12px 0;font:inherit;font-size:1rem;color:var(--awai-text);appearance:none}
 .field__box :is(input,select):focus{outline:none}
+.field__box textarea{padding:12px 0;border:0;background:transparent;font-size:1rem}
+.field__box textarea:focus{outline:none}
 .field__box:focus-within{outline:3px solid var(--awai-primary);outline-offset:2px}
 .field__unit{font-size:.875rem;color:var(--awai-muted)}
 textarea{inline-size:100%;font:inherit;color:var(--awai-text);background:var(--awai-surface);border:1px solid var(--awai-border);border-radius:12px;padding:12px 16px}
@@ -119,7 +121,7 @@ textarea{inline-size:100%;font:inherit;color:var(--awai-text);background:var(--a
 
 /* DS / Segment と会話 */
 .segments{display:flex;flex-wrap:wrap;gap:4px 8px}
-.segment{min-block-size:40px;padding:8px 16px;border:0;border-radius:999px;background:transparent;color:var(--awai-text);font:inherit;font-size:.875rem;cursor:pointer}
+.segment{min-block-size:44px;padding:8px 16px;border:0;border-radius:999px;background:transparent;color:var(--awai-text);font:inherit;font-size:.875rem;cursor:pointer}
 .segment[aria-pressed=true]{background:var(--awai-container);color:var(--awai-primary);font-weight:700}
 .messages,.thread{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
 .msg{padding-block:8px;display:flex;flex-direction:column;gap:4px}
