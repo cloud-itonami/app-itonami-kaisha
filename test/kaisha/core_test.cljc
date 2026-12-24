@@ -474,6 +474,13 @@
 (deftest i18n-complete
   (is (= {:ja-only [] :en-only []} (kaisha.i18n/missing-keys))))
 
+#?(:clj
+   (deftest every-refusal-has-a-sentence
+     (let [reasons (set (map second (re-seq #":reason :([a-z-]+)" (slurp "src/kaisha/approval.cljc"))))]
+       (is (< 15 (count reasons)))
+       (doseq [r reasons]
+         (is (contains? (:ja kaisha.i18n/messages) (keyword "approval" (str "reason-" r))) r)))))
+
 (defn- evidence-file [id]
   (let [[_ law art] (re-matches #"(kaisha|hojinzei|hojinbango-shoureki)/a(\d+)" (subs (str id) 1))]
     (str "docs/evidence/egov-20261118/" law "-" art ".json")))

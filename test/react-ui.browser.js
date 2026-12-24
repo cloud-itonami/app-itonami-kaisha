@@ -37,17 +37,27 @@ function answerConsents(page, state) {
       try {
         const dialog = page.locator("dialog.kotoba-client-consent[open]");
         await dialog.waitFor({ state: "visible", timeout: 400 });
-        state.consents.push((await dialog.locator("pre").innerText()).replace(/\s+/g, " "));
+        const text = await dialog.locator("pre").innerText();
+        state.consents.push(text.replace(/\s+/g, " "));
         await page.waitForTimeout(800);
         await dialog.getByRole("button", { name: state.consent === "deny" ? "Deny" : "Allow once" }).click();
-        await dialog.waitFor({ state: "hidden" });
+        // The next operation can reopen the dialog at once, so "hidden" alone may never be seen.
+        await page.waitForFunction((shown) => document.querySelector("dialog.kotoba-client-consent[open] pre")?.innerText !== shown, text);
       } catch { /* no dialog yet, or the page is gone */ }
     }
   })();
 }
 
-async function openApp(t, { locale = "ja-JP", viewport = { width: 390, height: 844 }, path = "/", initScript, ready = true, consent = "allow", server = newPackServer() } = {}) {
+async function openApp(t, { locale = "ja-JP", viewport = { width: 390, height: 844 }, path = "/", initScript, ready = true, consent = "allow", server = newPackServer(), now } = {}) {
   const page = await browser.newPage({ locale, viewport });
+  // Only Date moves; the timers stay real.
+  if (now) await page.addInitScript((start) => {
+    const Real = Date, offset = new Real(start).getTime() - Real.now();
+    globalThis.Date = class extends Real {
+      constructor(...args) { super(...(args.length ? args : [Real.now() + offset])); }
+      static now() { return Real.now() + offset; }
+    };
+  }, now);
   t.after(() => page.close());
 
   const outsideRequests = [];
@@ -598,4 +608,128 @@ for (const [locale, label] of [["ja-JP", "ja"], ["en-US", "en"]]) {
     assert.deepEqual(await collectCspViolations(), []);
     assert.deepEqual(pageErrors, []);
   });
+}
+
+/** What a finger cannot use: page or element wider than the window, a tap target under 44px, a dialog past the edge. */
+const layoutProblems = (page) => page.evaluate(() => {
+  const problems = [];
+  const over = document.documentElement.scrollWidth - document.documentElement.clientWidth;
+  if (over > 0) problems.push(`page is ${over}px too wide`);
+  const dialog = document.querySelector(".dialog");
+  if (dialog) {
+    const r = dialog.getBoundingClientRect();
+    if (r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight) problems.push(`dialog leaves the window: ${JSON.stringify(r)}`);
+  }
+  const raw = document.body.innerText.match(/(^|\s):[a-z]+\/[a-z-]+/);
+  if (raw) problems.push(`a message key is shown instead of text: ${raw[0].trim()}`);
+  for (const el of (dialog ?? document).querySelectorAll("a[href], button, summary, input, select, textarea")) {
+    // a field is tapped through its box, a check or radio through its label
+    const target = el.closest(".field__box, .compose__input, label") ?? el;
+    if (!target.checkVisibility({ visibilityProperty: true })) continue;
+    const r = target.getBoundingClientRect();
+    const name = `${el.tagName.toLowerCase()} "${(target.textContent || el.getAttribute("name") || el.getAttribute("aria-label") || "").trim().slice(0, 30)}"`;
+    if (r.width < 43.9 || r.height < 43.9) problems.push(`${name} is ${Math.round(r.width)}x${Math.round(r.height)}`);
+    if (r.left < -0.5 || r.right > innerWidth + 0.5) problems.push(`${name} is cut off at the side`);
+  }
+  return problems;
+});
+
+for (const viewport of [{ width: 375, height: 812 }, { width: 1280, height: 800 }]) {
+  for (const locale of ["ja-JP", "en-US"]) {
+    const size = `${viewport.width}x${viewport.height}`;
+    test(`${size} ${locale}: every screen and dialog fits and every tap target is at least 44px`, async (t) => {
+      const { page, pageErrors } = await openApp(t, { locale, viewport, now: "2026-11-25T09:00:00+09:00" }); // before both fixture meetings
+      const found = [];
+      let shot = 0;
+      const check = async (name) => {
+        await page.evaluate(() => { for (const d of document.querySelectorAll("main details")) d.open = true; });
+        for (const problem of await layoutProblems(page)) found.push(`${name}: ${problem}`);
+        if (process.env.SHOT_DIR) {
+          await page.screenshot({ path: `${process.env.SHOT_DIR}/${size}-${locale}-${String(++shot).padStart(2, "0")}-${name}.png`, fullPage: !name.startsWith("dialog") });
+        }
+      };
+      const back = () => page.locator("button.app-bar__back").click();
+      const dialog = async (name, opener) => {
+        await opener.click();
+        await page.locator(".dialog").waitFor();
+        await check(`dialog-${name}`);
+        await page.locator("[data-approval-cancel]").click();
+        await page.locator(".dialog").waitFor({ state: "hidden" });
+      };
+
+      for (const tab of ["home", "meetings", "ringi", "books", "chat"]) {
+        await page.locator(`nav.tabs a.tab[href="#${tab}"]`).click();
+        await check(tab);
+      }
+      await page.locator("input[name=body]").last().fill("hello");
+      await page.locator('form.compose--main button[type="submit"]').click();
+      await page.locator(".msg__body", { hasText: "hello" }).waitFor();
+      await check("chat-message");
+
+      await page.locator('nav.tabs a.tab[href="#ringi"]').click();
+      await page.locator("details.disclosure > summary").click();
+      await page.locator('form input[name="title"]').fill("Server");
+      await page.locator('form input[name="amount"]').fill("300000");
+      await page.locator('form button[type="submit"]').click();
+      await page.locator("section.card button.awai-button--primary").first().click();
+      const approve = page.locator('[id^="ringi-approve-"]').first();
+      await approve.waitFor();
+      await check("ringi-pending");
+      await dialog("ringi", approve);
+
+      await page.locator('nav.tabs a.tab[href="#meetings"]').click();
+      const notices = page.locator("section.card > button.awai-button--tonal"); // sending the notice opens the vote
+      for (let left = await notices.count(); left > 0; left--) {
+        await notices.first().click();
+        await page.waitForFunction((n) => document.querySelectorAll("section.card > button.awai-button--tonal").length < n, left);
+      }
+      const votes = page.locator(".agenda button.awai-button--tonal");
+      await votes.first().waitFor();
+      const count = await votes.count();
+      assert.ok(count > 0, "a meeting can record a vote");
+      for (let i = 0; i < count; i++) {
+        await votes.nth(i).click();
+        await page.locator("#meeting-record-vote").waitFor();
+        await check(`vote-${i}`);
+        for (const input of await page.locator('main input[type="number"]').all()) await input.fill("100");
+        for (const input of await page.locator('main input[name="present"], main input[name="for"]').all()) if (await input.getAttribute("type") === "checkbox") await input.check();
+        await dialog(`vote-${i}`, page.locator("#meeting-record-vote"));
+        await back();
+      }
+
+      await page.locator('nav.tabs a.tab[href="#home"]').click();
+      await dialog("officer", page.locator("#home-verify-yamada"));
+      await page.locator("button", { hasText: /本店移転を記録|Record a head-office move/ }).click();
+      await check("move");
+      await page.locator('input[name="moved-on"]').fill("2026-11-20");
+      await page.locator('main button[type="submit"]').click();
+      await page.locator("[data-plan-status]").waitFor();
+      await check("procedure-stopped");
+      await back();
+
+      await page.locator("#home-verify-yamada").click();
+      await page.locator('textarea[name="evidence"]').fill("evidence");
+      await page.locator("[data-approval-confirm]").click();
+      await page.locator(".dialog").waitFor({ state: "hidden" });
+      await page.locator("button", { hasText: /本店移転を記録|Record a head-office move/ }).click();
+      await page.locator('input[name="moved-on"]').fill("2026-11-20");
+      await page.locator('input[name="confirmed"]').check();
+      await page.locator('main button[type="submit"]').click();
+      await page.locator('[data-plan-status="candidates"]').waitFor();
+      await check("procedure-candidates");
+      await back();
+
+      await page.locator("button.icon-button:not(.app-bar__back)").click();
+      await check("settings");
+      for (const [idx, name] of ["company", "articles", "officers", "members", "address", "identity"].entries()) {
+        await page.locator("button.settings-row").nth(idx).click();
+        await check(name);
+        await back();
+      }
+      await dialog("reset", page.locator("#reset-demo-btn"));
+
+      assert.deepEqual(found, []);
+      assert.deepEqual(pageErrors, []);
+    });
+  }
 }
