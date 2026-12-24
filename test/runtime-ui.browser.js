@@ -296,3 +296,20 @@ test("settings identity disclosure and destructive reset approval card deny clea
   assert.deepEqual(pageErrors, []);
   assert.equal(outsideRequests.length, 0, `Unexpected outside requests: ${outsideRequests.join(", ")}`);
 });
+
+test("legacy head-office move: candidates write nothing, only the record button does", async (t) => {
+  const { page, pageErrors } = await openApp(t);
+  const stored = () => page.evaluate(() => JSON.stringify(Object.entries(localStorage).sort()));
+  await page.locator("button", { hasText: "本店移転を記録" }).first().click();
+  const before = await stored();
+  await page.locator('input[name="moved-on"]').fill("2026-11-20");
+  await page.locator('input[name="confirmed"]').check();
+  await page.getByRole("button", { name: "手続きの候補を出す" }).click();
+  await page.getByRole("button", { name: "この移転を記録" }).waitFor();
+  assert.match(await page.locator("main.content").innerText(), /まだ記録していません/);
+  assert.equal(await stored(), before);
+  await page.getByRole("button", { name: "この移転を記録" }).click();
+  await page.getByText("記録済み", { exact: true }).waitFor();
+  assert.notEqual(await stored(), before);
+  assert.deepEqual(pageErrors, []);
+});

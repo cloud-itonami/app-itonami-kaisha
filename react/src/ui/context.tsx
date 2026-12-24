@@ -11,7 +11,10 @@ export type Event = { type: string } & Record<string, EdnValue>;
 
 export interface ApprovalRequest { op: string; ev: Event; evidence: string; openerId: string; onSuccess?: () => void }
 
-export interface Nav { tab: Tab; screen: ScreenId; vote: { meeting: string; agenda: string } | null; channel: string | null; procedure: string | null }
+/** The move typed into the form. It lives in memory only: showing candidates is a read, recording is a separate act. */
+export interface MoveDraft { country: string; to: string; movedOn: string; confirmed: boolean }
+
+export interface Nav { move: MoveDraft | null; tab: Tab; screen: ScreenId; vote: { meeting: string; agenda: string } | null; channel: string | null; procedure: string | null }
 
 export interface Kaisha {
   stateEdn: string;
@@ -47,7 +50,7 @@ export function KaishaProvider(props: { initialState: string; store: YataverseSq
   const [stateEdn, setStateEdn] = useState(props.initialState);
   const stateRef = useRef(props.initialState);
   const [lang, setLang] = useState<Lang>(props.initialLang);
-  const [nav, setNav] = useState<Nav>({ tab: "home", screen: null, vote: null, channel: null, procedure: null });
+  const [nav, setNav] = useState<Nav>({ tab: "home", screen: null, vote: null, channel: null, procedure: null, move: null });
   const [error, setError] = useState<Kaisha["error"]>(null);
   const [approval, setApproval] = useState<ApprovalRequest | null>(null);
   const queue = useRef<Promise<unknown>>(Promise.resolve());

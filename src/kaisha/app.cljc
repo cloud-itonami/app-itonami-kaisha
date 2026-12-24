@@ -95,6 +95,22 @@
   [state]
   (approval/reset-preview state))
 
+(defn head-office-move-problem
+  "移転の入力の不備。なければ nil。記録（step）と候補の下見（head-office-move-preview）が同じ判定を使う。"
+  [state {:keys [to moved-on]}]
+  (cond
+    (not (d/valid? moved-on)) :missing-moved-on
+    (nil? (:country to)) :missing-destination
+    (= to (get-in state [:company :company/address])) :same-address))
+
+(defn head-office-move-preview
+  "記録する前の入力から候補を計算する（read）。state も監査も変えない。
+  返り値は {:error kw} または {:plan 候補の計算結果}。"
+  [state move today]
+  (if-let [problem (head-office-move-problem state move)]
+    {:error problem}
+    {:plan (proc/head-office-move-plan (:company state) move today)}))
+
 (defn- ok [state] {:state state})
 (defn- err [state code & {:as more}] (merge {:state state :error code} more))
 
@@ -170,14 +186,12 @@
 
       :procedure/head-office-move
       (let [{:keys [to moved-on address-confirmed?]} ev]
-        (cond
-          (not (d/valid? moved-on)) (err state :missing-moved-on)
-          (nil? (:country to)) (err state :missing-destination)
-          (= to (:company/address c)) (err state :same-address)
-          :else (ok (update state :procedures (fnil conj [])
-                            {:procedure/id (:id ev) :procedure/kind :head-office-move :to to
-                             :moved-on moved-on :address-confirmed? (boolean address-confirmed?)
-                             :recorded-on on :recorded-by me}))))
+        (if-let [problem (head-office-move-problem state ev)]
+          (err state problem)
+          (ok (update state :procedures (fnil conj [])
+                      {:procedure/id (:id ev) :procedure/kind :head-office-move :to to
+                       :moved-on moved-on :address-confirmed? (boolean address-confirmed?)
+                       :recorded-on on :recorded-by me}))))
 
       :meeting/add
       (let [m (:meeting ev)]

@@ -516,6 +516,62 @@ test("books: missing trial balance blocks the ontology snapshot; a balanced one 
   await page.getByText(/オントロジーへ書いた件数: [1-9]/).waitFor();
 });
 
+test("head-office move: candidates change nothing; recording is a separate act; blocked and undetermined look different", async (t) => {
+  const { page, server, pageErrors } = await openApp(t);
+  const plan = page.locator("[data-plan-status]");
+  const status = () => plan.getAttribute("data-plan-status");
+  const show = async (confirmed) => {
+    await page.getByRole("button", { name: "＋ 本店移転を記録" }).click();
+    await page.locator('input[name="moved-on"]').fill("2026-11-20");
+    if (confirmed) await page.locator('input[name="confirmed"]').check();
+    await page.getByRole("button", { name: "手続きの候補を出す" }).click();
+    await plan.waitFor();
+  };
+
+  // representative authority not checked: blocked, with the next step
+  await show(true);
+  assert.equal(await status(), "blocked");
+  assert.match(await plan.innerText(), /まだ記録していません/);
+  assert.match(await plan.innerText(), /要対応/);
+  assert.equal(await page.getByRole("button", { name: "役員の設定を開く" }).count(), 1);
+  assert.equal(await page.locator(".banner--error").count(), 1);
+  await page.locator("#move-edit").click();
+  assert.equal(await page.locator('input[name="moved-on"]').inputValue(), "2026-11-20", "the form keeps what was typed");
+  await page.locator("button.app-bar__back").click();
+  assert.equal(await slotOf(page), null, "showing candidates writes nothing");
+  assert.equal(server.requests.length, 0);
+
+  await page.locator("#home-verify-yamada").click();
+  await page.locator('textarea[name="evidence"]').fill("証跡");
+  await page.locator("[data-approval-confirm]").click();
+  await page.locator(".dialog").waitFor({ state: "hidden" });
+  const before = await slotOf(page);
+
+  // the new address is not checked: undetermined, no next step, no error tone
+  await show(false);
+  assert.equal(await status(), "undetermined");
+  assert.match(await plan.innerText(), /判定しない/);
+  assert.equal(await page.locator(".banner--error").count(), 0);
+  await page.locator("button.app-bar__back").click();
+
+  await show(true);
+  assert.equal(await status(), "candidates");
+  assert.equal(await page.getByRole("button", { name: "予定に期限を追加" }).count(), 0, "the deadline is offered once the move is recorded");
+  await page.locator("button.app-bar__back").click();
+  assert.equal(await page.locator("button.settings-row", { hasText: "本店移転 →" }).count(), 0, "three previews, nothing recorded");
+  assert.equal(await slotOf(page), before);
+
+  await show(true);
+  await page.locator("#move-record").click();
+  await page.locator("#move-record").waitFor({ state: "detached" });
+  assert.match(await plan.innerText(), /記録済み/);
+  assert.equal(JSON.parse(await slotOf(page)).rev, JSON.parse(before).rev + 1, "one save");
+  assert.equal(await page.getByRole("button", { name: "予定に期限を追加" }).count(), 1);
+  await page.locator("button.app-bar__back").click();
+  assert.equal(await page.locator("button.settings-row", { hasText: "本店移転 →" }).count(), 1);
+  assert.deepEqual(pageErrors, []);
+});
+
 for (const [locale, label] of [["ja-JP", "ja"], ["en-US", "en"]]) {
   test(`phone width ${label}: every tab and settings screen fits without horizontal overflow, with the unreviewed disclosure`, async (t) => {
     const { page, pageErrors, collectCspViolations } = await openApp(t, { locale });
